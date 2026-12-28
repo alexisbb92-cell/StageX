@@ -4,7 +4,7 @@ import sys,os,re,shutil,json,hashlib
 src,nm,out,ver=sys.argv[1:5];me=os.path.dirname(os.path.abspath(__file__))
 shutil.rmtree(out,ignore_errors=True);shutil.copytree(src,out);j=os.path.join
 def cp(a,b): os.makedirs(os.path.dirname(j(out,b)),exist_ok=True);shutil.copy(a,j(out,b))
-cp(j(nm,'three/build/three.module.js'),'lib/three/three.module.js');done=set()
+cp(j(nm,'three/build/three.module.js'),'lib/three/three.module.js');cp(j(nm,'three-mesh-bvh/build/index.module.js'),'lib/three-mesh-bvh.js');done=set()
 def addon(p):
     p=os.path.normpath(p)
     if p in done: return
@@ -21,7 +21,7 @@ for w in(400,500,600,700):
     css+=f"@font-face{{font-family:Figtree;font-weight:{w};font-display:swap;src:url(figtree-{w}.woff2) format('woff2')}}\n"
 cp(j(nm,'@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-600-normal.woff2'),'lib/bricolage-600.woff2');css+="@font-face{font-family:'Bricolage Grotesque';font-weight:600;font-display:swap;src:url(bricolage-600.woff2) format('woff2')}\n"
 open(j(out,'lib/police.css'),'w').write(css)
-lic=''.join(f'===== {n} =====\n{open(j(nm,p)).read()}\n' for n,p in[('three.js','three/LICENSE'),('jsPDF','jspdf/LICENSE'),('pdf.js','pdfjs-dist/LICENSE'),('Figtree','@fontsource/figtree/LICENSE'),('Bricolage Grotesque','@fontsource/bricolage-grotesque/LICENSE')])
+lic=''.join(f'===== {n} =====\n{open(j(nm,p)).read()}\n' for n,p in[('three.js','three/LICENSE'),('three-mesh-bvh','three-mesh-bvh/LICENSE'),('jsPDF','jspdf/LICENSE'),('pdf.js','pdfjs-dist/LICENSE'),('Figtree','@fontsource/figtree/LICENSE'),('Bricolage Grotesque','@fontsource/bricolage-grotesque/LICENSE')])
 open(j(out,'lib/LICENCES.txt'),'w').write(lic)
 def sub(path,pairs):
     s=open(j(out,path)).read()
@@ -31,7 +31,7 @@ def sub(path,pairs):
 sub('js/app.js',[('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','lib/jspdf.umd.min.js'),('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/','lib/')])
 h=open(j(out,'index.html')).read()
 h,n=re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis[^>]+>','<link rel="stylesheet" href="lib/police.css">',h);assert n==1
-h=h.replace('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','./lib/three/three.module.js').replace('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/','./lib/three/addons/')
+h=h.replace('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','./lib/three/three.module.js').replace('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/','./lib/three/addons/').replace('https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js','./lib/three-mesh-bvh.js')
 h=re.sub(r'<title>.*?</title>','<title>Plateau 3D</title>',h);h=re.sub(r'<meta name="claude:search"[^>]*>','',h)
 h=h.replace('</head>','<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/192.png"><link rel="apple-touch-icon" href="icones/180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Plateau 3D"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="autonome.js"></script></head>')
 open(j(out,'index.html'),'w').write(h)

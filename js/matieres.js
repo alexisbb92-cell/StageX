@@ -10,7 +10,7 @@ export function image(url,{srgb=true,flip=true,wrap=true,fill='#c8c8c8'}={}){con
 export const tex=n=>image(`tex/${n}.jpg`,{fill:'#'+new T.Color(MEAN[n],MEAN[n],MEAN[n]).convertLinearToSRGB().convertSRGBToLinear().getHexString()}),nor=n=>image(`tex/${n}_n.jpg`,{srgb:false,fill:'#8080ff'});
 export const gain=n=>1/Math.pow(MEAN[n],2.2);
 /* Matière posée à l'échelle réelle : s = taille du motif en mètres, k = relief, turn = fil du bois couché */
-export function wrap(mt,n,color,s=2.4,k=.7,turn=0){mt.map=null;if(color)mt.color.set(color);const U={tM:{value:tex(n)},tN:{value:nor(n)},uS:{value:s},uK:{value:k},uG:{value:gain(n)}};
+export function wrap(mt,n,color,s=2.4,k=.7,turn=0){mt.map=null;mt.userData.wq={n,s,turn};if(color)mt.color.set(color);const U={tM:{value:tex(n)},tN:{value:nor(n)},uS:{value:s},uK:{value:k},uG:{value:gain(n)}};
   mt.onBeforeCompile=q=>{Object.assign(q.uniforms,U);
     q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWq,vNq;').replace('#include <project_vertex>',`#include <project_vertex>
       {vec4 wq=vec4(transformed,1.);vec3 nq=objectNormal;

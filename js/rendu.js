@@ -4,7 +4,7 @@ import {BRUIT} from './physique.js';
 import {VOL,VL} from './lots.js';
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 /* Niveaux : ech = part de la définition d'écran, msaa, ao = directions × pas, ssr = pas de reflet, bl = étages du halo, acc = images cumulées à l'arrêt, omb = ombres portées */
-export const QUAL={faible:{n:'Faible',pr:1.25,pipe:0,omb:1024,faisc:8},moyen:{n:'Moyen',pr:1.5,px:1.1e6,pipe:1,msaa:2,ao:[1,4],mir:.4,air:5,ssr:14,bl:4,acc:10,omb:1024,faisc:8},eleve:{n:'Élevé',pr:2,px:2.4e6,pipe:1,msaa:4,ao:[2,5],mir:.5,air:8,ssr:24,bl:5,acc:20,omb:2048,faisc:16},ultra:{n:'Ultra',pr:2,px:6e6,sup:1.4,pipe:1,msaa:4,ao:[3,7],mir:.75,air:12,ssr:44,bl:6,acc:48,omb:4096,faisc:16}};
+export const QUAL={faible:{n:'Performance',pr:1.25,pipe:0,omb:1024,faisc:8},moyen:{n:'Équilibré',pr:1.5,px:1.1e6,pipe:1,msaa:2,ao:[1,4],mir:.4,air:5,ssr:14,bl:4,acc:10,omb:1024,faisc:8},eleve:{n:'Haute',pr:2,px:2.4e6,pipe:1,msaa:4,ao:[2,5],mir:.5,air:8,ssr:24,bl:5,acc:20,omb:2048,faisc:16},ultra:{n:'Ultra',pr:2,px:6e6,sup:1.4,pipe:1,msaa:4,ao:[3,7],mir:.75,air:12,ssr:44,bl:6,acc:48,omb:4096,faisc:16}};
 const GEO=`uniform sampler2D tD;uniform mat4 iP;vec3 vp(vec2 q){float d=texture2D(tD,q).x;vec4 c=iP*vec4(q*2.-1.,d*2.-1.,1.);return c.xyz/c.w;}`;
 const AO=(sl,st,ss,air)=>`precision highp float;varying vec2 u;uniform sampler2D tR,tRD;uniform mat4 rM,rP;uniform float rH,rI,uT;uniform vec3 fC,f0,f1;uniform sampler2D tC,tV;uniform mat4 P,iV;uniform vec2 px;uniform float R0,R1,seed,gi,ort;uniform vec4 bA[3],bB[3];${GEO}${BRUIT}
 /* Brume du plateau : traversée pas à pas jusqu'au premier objet, elle prend la couleur des projecteurs */
@@ -86,7 +86,7 @@ export function makeRendu(R,scene){
       if(cum){cam.clearViewOffset();F.srgb.value=1;pass(fin,A.tmp);R.autoClear=false;add.uniforms.tA.value=A.tmp.texture;add.uniforms.sh.value=1/n;pass(add,acc);R.autoClear=true;if(n>=3||n>=q.acc){sm.uniforms.tA.value=acc.texture;sm.uniforms.px.value.set(1/W,1/H);pass(sm,null)}}
       else pass(fin,null);
       R.setRenderTarget(null);R.autoClear=ac;return n},
-    get n(){return n},get full(){return n>=q.acc},reset(){n=0},free};
+    get fl(){return[bx,by]},get n(){return n},get full(){return n>=q.acc},reset(){n=0},free};
   return A}
 /* Sonde : la salle éclaire et se reflète dans ses propres objets */
 export function makeSonde(R,scene,size){const cr=new T.WebGLCubeRenderTarget(size,{type:T.HalfFloatType,generateMipmaps:false}),cc=new T.CubeCamera(.25,400,cr);let last=null;const pm=new T.PMREMGenerator(R);
