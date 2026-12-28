@@ -10,6 +10,8 @@ export function elements(o){ // éléments acoustiques d'un objet, en coordonné
     for(let i=0;i<n;i++){if(i)a+=(q.s1+(q.s2-q.s1)*(n>2?(i-1)/(n-2):0))*rad;
       const hy=-Math.cos(a)*c.h,hz=-Math.sin(a)*c.h;put(y+hy/2,z+hz/2,a);y+=hy;z+=hz}}
   else put(c.h/2,0,(q.tilt||0)*rad);
+  /* Enceinte penchée ou basculée : ses axes et son centre tournent avec elle */
+  if(c.t!=='array'&&(o.r[0]||o.r[2])){const X=(o.r[0]||0)*rad,Z=(o.r[2]||0)*rad,rot=v=>{let[a,b,d]=v;[a,b]=[a*Math.cos(Z)-b*Math.sin(Z),a*Math.sin(Z)+b*Math.cos(Z)];[b,d]=[b*Math.cos(X)-d*Math.sin(X),b*Math.sin(X)+d*Math.cos(X)];return[a*cy+d*sy,b,-a*sy+d*cy]};for(const e of out){const ca=Math.cos(e.a),sa=Math.sin(e.a);e.x=rot([1,0,0]);e.y=rot([0,ca,sa]);e.z=rot([0,-sa,ca]);const p=rot([0,e.ly,e.lz]);e.p=[o.p[0]+p[0],o.p[1]+p[1],o.p[2]+p[2]]}}
   return out}
 export const angles=o=>{const e=elements(o);return e.map(v=>v.a/rad)};
 const amp=(c,q,H,h,v,f,arr)=>{ // amplitude relative

@@ -2,6 +2,7 @@
 // Arbre de recherche des triangles : three-mesh-bvh, Garrett Johnson, licence MIT.
 import * as T from 'three';
 import {MeshBVH,MeshBVHUniformStruct,shaderStructs,shaderIntersectFunction,CENTER} from 'three-mesh-bvh';
+const verre=m=>m.isMeshStandardMaterial&&m.opacity>.02&&m.blending===1&&m.roughness<.5;
 const TL=matchMedia('(pointer:coarse)').matches,NT=TL?256:512,ML=TL?32:96,ME=12,rad=Math.PI/180;
 const tex1=(a,n,ty=T.FloatType)=>{const w=Math.max(1,Math.ceil(Math.sqrt(n))),h=Math.max(1,Math.ceil(n/w)),b=new a.constructor(w*h*4);b.set(a.subarray(0,n*4));const t=new T.DataTexture(b,w,h,T.RGBAFormat,ty);t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t};
 /* Même parcours d'arbre, arrêté au premier obstacle : c'est tout ce qu'il faut pour une ombre */
@@ -12,7 +13,7 @@ const FRAG=`precision highp float;precision highp int;precision highp isampler2D
 ${shaderStructs}
 ${shaderIntersectFunction}
 ${ANY}
-in vec2 u;out vec4 o4;uniform BVH bvh;uniform sampler2D tP,tV,tC,tM,tL,tE;uniform sampler2DArray tT;uniform mat4 iP,iM;uniform vec2 res;uniform int uN,uG,nL,nE,uB;uniform vec3 skU,skD,cut;uniform float cutK,ap,fd,br,uS;uniform vec4 bA[3],bB[3];
+in vec2 u;out vec4 o4;uniform BVH bvh;uniform sampler2D tP,tV,tC,tM,tL,tE;uniform sampler2DArray tT;uniform mat4 iP,iM;uniform vec2 res;uniform int uN,uG,nL,nE,uB,nV;uniform vec3 skU,skD,cut;uniform float cutK,ap,fd,br,uS;uniform vec4 bA[3],bB[3];
 uvec4 sd;void pcg(){sd=sd*1664525u+1013904223u;sd.x+=sd.y*sd.w;sd.y+=sd.z*sd.x;sd.z+=sd.x*sd.y;sd.w+=sd.y*sd.z;sd=sd^(sd>>16u);sd.x+=sd.y*sd.w;sd.y+=sd.z*sd.x;sd.z+=sd.x*sd.y;sd.w+=sd.y*sd.z;}
 float r1(){pcg();return float(sd.x>>8u)/16777216.;}vec2 r2(){pcg();return vec2(sd.xy>>8u)/16777216.;}
 const float PI=3.14159265;float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
@@ -20,7 +21,7 @@ mat3 base(vec3 n){float s=n.z>=0.?1.:-1.,a=-1./(s+n.z),b=n.x*n.y*a;return mat3(v
 vec4 F(sampler2D t,int i){int w=textureSize(t,0).x;return texelFetch(t,ivec2(i%w,i/w),0);}
 vec3 dep(float p){float a=floor(p/4096.),b=p-a*4096.;vec2 e=vec2(a,b)/4095.*2.-1.;vec3 n=vec3(e,1.-abs(e.x)-abs(e.y));if(n.z<0.)n.xy=(1.-abs(n.yx))*vec2(n.x>=0.?1.:-1.,n.y>=0.?1.:-1.);return normalize(n);}
 vec3 tx(float l,vec2 q,float lod){return pow(textureLod(tT,vec3(q,l),lod).rgb,vec3(2.2));}
-bool vu(vec3 o,vec3 d,float m){uvec4 fi;vec3 a,b;float s,t;return !_ombre(bvh.position,bvh.index,bvh.bvhBounds,bvh.bvhContents,o,d,fi,a,b,s,t,m);}
+bool vu(vec3 o,vec3 d,float m){for(int i=0;i<4;i++){uvec4 fi;vec3 a,b;float s,t;if(!_ombre(bvh.position,bvh.index,bvh.bvhBounds,bvh.bvhContents,o,d,fi,a,b,s,t,m))return true;if(nV==0||int(F(tM,int(F(tV,int(fi.x)).w+.5)*3+2).w+.5)!=7)return false;o+=d*(t+.004);m-=t+.004;if(m<=0.)return true;}return false;}
 struct Hit{vec3 p,n,g,al,em;float ro,me,t;int fl;};
 bool suit(vec3 o,vec3 d,float d0,out Hit h){uvec4 fi;vec3 fn,bc;float s,t,tt=0.;bool ok=false;for(int i=0;i<4;i++){ok=bvhIntersectFirstHit(bvh,o,d,fi,fn,bc,s,t);if(!ok)return false;vec3 q=o+d*t;tt+=t;if(dot(cut,q)+cutK>=0.)break;o=q+d*.004;tt+=.004;ok=false;}if(!ok)return false;
  h.p=o+d*t;h.t=tt;h.g=dot(fn,d)>0.?-fn:fn;vec4 a=F(tV,int(fi.x)),b=F(tV,int(fi.y)),c=F(tV,int(fi.z));vec3 n=normalize(dep(a.x)*bc.x+dep(b.x)*bc.y+dep(c.x)*bc.z);if(dot(n,h.g)<0.)n=-n;if(dot(n,d)>-.02)n=normalize(n-d*(dot(n,d)+.03));h.n=n;
@@ -44,7 +45,7 @@ void main(){vec2 fc=gl_FragCoord.xy;sd=uvec4(uvec2(fc),uint(uN)*7919u+uint(uG)*1
  vec2 j=uG>0?vec2(.5):r2();j=(fc+(j-.5)*1.3)/res*2.-1.;vec4 A=iP*vec4(j,-1.,1.),B=iP*vec4(j,1.,1.);vec3 o=A.xyz/A.w,e=B.xyz/B.w,d=normalize(e-o);if(ap>0.&&uG==0){vec3 f=d*(fd/-d.z);vec2 q=r2();float r=ap*sqrt(q.x);vec3 l=vec3(r*cos(6.2832*q.y),r*sin(6.2832*q.y),0.);d=normalize(f-l);o=l+d*.05;}
  o=(iM*vec4(o,1.)).xyz;d=normalize(mat3(iM)*d);vec3 L=vec3(0.),Tn=vec3(1.);bool sp=true;float dt=0.;
  for(int b=0;b<uB;b++){Hit h;bool ok=suit(o,d,dt,h);if(uG>0){o4=!ok?vec4(0.,0.,0.,1e4):uG==1?vec4(h.n,h.t):vec4(h.fl>1?h.em/(1.+h.em):mix(h.al,vec3(1.),.04),1.);return;}
-  if(b==0)L+=min(brume(o,d,ok?h.t:80.),vec3(30.));if(!ok){L+=Tn*mix(skD,skU,smoothstep(-.1,.5,d.y));break;}dt+=h.t;
+  if(b==0)L+=min(brume(o,d,ok?h.t:80.),vec3(30.));if(!ok){L+=Tn*mix(skD,skU,smoothstep(-.1,.5,d.y));break;}dt+=h.t;if(h.fl==7){float c=abs(dot(h.n,d)),R0=.04+.96*pow(1.-c,5.);R0=2.*R0/(1.+R0);if(r1()<R0){d=reflect(d,h.n);o=h.p+h.g*.004;sp=true;continue;}Tn*=mix(vec3(1.),h.al,.35);o=h.p-h.g*.004;continue;}
   if(sp||h.fl==0||h.fl==6)L+=min(Tn*h.em,vec3(b==0?40.:8.));if(h.fl>1)break;
   vec3 v=-d;/* Vernis de sol */if(h.g.y>.93)for(int i=0;i<3;i++){vec4 X=bA[i],Y=bB[i];if(h.p.x>X.x&&h.p.x<X.y&&h.p.z>X.z&&h.p.z<X.w&&h.p.y>Y.x&&h.p.y<Y.y&&Y.z>0.)h.ro=min(h.ro,Y.w<0.?.08:clamp(sqrt(Y.w)*1.6,.12,.6));}
   vec3 f0=mix(vec3(.04),h.al,h.me);vec3 dr=direct(h,v,f0);L+=min(Tn*dr,vec3(b==0?60.:6.));
@@ -68,17 +69,17 @@ export function makePhoto(X){const{R,scene}=X;let P=null;
   const ok=()=>R.capabilities.isWebGL2&&!!R.extensions.get('EXT_color_buffer_float');
   /* ---------- La scène visible, réunie en une seule liste de triangles ---------- */
   function scene3d(){const L=[],hors=new Set(X.hors());scene.updateMatrixWorld(true);const cam=X.cam();
-    const add=(o)=>{if(!o.isMesh||!o.visible||!(o.layers.mask&1)||!o.geometry.attributes.position)return;const ms=[].concat(o.material);if(ms.every(m=>m.isShaderMaterial||m.isRawShaderMaterial||!m.visible||m.colorWrite===false||m.blending===T.AdditiveBlending||m.transparent&&m.opacity<.5))return;L.push(o)};
+    const add=(o)=>{if(!o.isMesh||!o.visible||!(o.layers.mask&1)||!o.geometry.attributes.position)return;const ms=[].concat(o.material);if(ms.every(m=>m.isShaderMaterial||m.isRawShaderMaterial||!m.visible||m.colorWrite===false||m.blending===T.AdditiveBlending||m.transparent&&m.opacity<.5&&!verre(m)))return;L.push(o)};
     const marche=o=>{if(!o.visible||hors.has(o))return;add(o);for(const c of o.children)marche(c)};marche(scene);
     let nv=0,ni=0;for(const o of L){const c=o.isInstancedMesh?o.count:1,g=o.geometry;nv+=g.attributes.position.count*c;ni+=(g.index?g.index.count:g.attributes.position.count)*c}
     const pos=new Float32Array(nv*3),vd=new Float32Array(nv*4),vc=new Uint8Array(nv*4),idx=new Uint32Array(ni),mats=[],mk=new Map(),tx=[],tk=new Map(),leds=[];let v=0,ix=0;
     const couche=(im,flip,cle)=>{if(tk.has(cle))return tk.get(cle);if(tx.length>=(TL?28:60)||!im)return -1;try{const c=document.createElement('canvas');c.width=c.height=NT;const g=c.getContext('2d',{willReadFrequently:true});if(flip){g.translate(0,NT);g.scale(1,-1)}g.drawImage(im,0,0,NT,NT);tx.push(g.getImageData(0,0,NT,NT).data);tk.set(cle,tx.length-1);return tx.length-1}catch{tk.set(cle,-1);return -1}};
     const K=X.LEDK();const mid=(m,o)=>{const k=m.uuid;if(mk.has(k))return mk.get(k);const w=m.userData.wq,b=m.isMeshBasicMaterial,led=o.parent?.userData.ledm===m||m.customProgramCacheKey?.()==='dalle';let l=-1,tp=0,tn=0,ga=1;if(w){l=couche(X.tex(w.n).image,true,'q'+w.n);tp=w.s;tn=w.turn;ga=X.gain(w.n)}else if(m.map?.image)l=couche(m.map.image,m.map.flipY,m.map.source.uuid+m.map.flipY);if(led)tn=-1;
       const c=m.color||{r:1,g:1,b:1},q=led?K:1,E=m.emissive||{r:0,g:0,b:0},ei=(m.emissiveIntensity??1);const i=mats.length/12;
-      mats.push(...(b||led?[0,0,0]:[c.r,c.g,c.b]),m.roughness??1,...(b||led?[c.r*q,c.g*q,c.b*q]:w?[0,0,ga]:[E.r*ei,E.g*ei,E.b*ei]),b?0:m.metalness??0,l,tp,tn,led?3:b?2:E.r+E.g+E.b>0&&ei>0?1:4);mk.set(k,i);return i};
+      mats.push(...(b||led?[0,0,0]:[c.r,c.g,c.b]),m.roughness??1,...(b||led?[c.r*q,c.g*q,c.b*q]:w?[0,0,ga]:[E.r*ei,E.g*ei,E.b*ei]),b?0:m.metalness??0,l,tp,tn,m.transparent&&m.opacity<.5?7:led?3:b?2:E.r+E.g+E.b>0&&ei>0?1:4);mk.set(k,i);return i};
     const M=new T.Matrix4(),nm=new T.Matrix3(),p3=new T.Vector3(),n3=new T.Vector3(),uvv=new T.Vector2(),IC=new T.Color(),pack=n=>{const s=Math.abs(n.x)+Math.abs(n.y)+Math.abs(n.z)||1;let x=n.x/s,y=n.y/s;if(n.z<0){const a=(1-Math.abs(y))*(x>=0?1:-1),b=(1-Math.abs(x))*(y>=0?1:-1);x=a;y=b}return Math.round((x*.5+.5)*4095)*4096+Math.round((y*.5+.5)*4095)};
     for(const o of L){const g=o.geometry,A=g.attributes,cnt=A.position.count,n=o.isInstancedMesh?o.count:1,ms=[].concat(o.material),gr=ms.length>1&&g.groups.length?g.groups:[{start:0,count:Infinity,materialIndex:0}];const vm=new Int32Array(cnt).fill(-1),I=g.index,N=I?I.count:cnt,cache=!g.attributes.normal;if(cache)g.computeVertexNormals();
-      for(const q of gr){const m=ms[q.materialIndex||0];if(!m||m.transparent&&m.opacity<.5)continue;const k=mid(m,o),e=Math.min(N,q.start+(q.count===Infinity?N:q.count));for(let i=q.start;i<e;i++)vm[I?I.getX(i):i]=k}
+      for(const q of gr){const m=ms[q.materialIndex||0];if(!m||m.transparent&&m.opacity<.5&&!verre(m))continue;const k=mid(m,o),e=Math.min(N,q.start+(q.count===Infinity?N:q.count));for(let i=q.start;i<e;i++)vm[I?I.getX(i):i]=k}
       const mp=ms.map(m=>{if(m.map&&!m.userData.wq){if(m.map.matrixAutoUpdate)m.map.updateMatrix();return m.map}return null}).find(Boolean),vcol=ms.some(m=>m.vertexColors)&&A.color;
       for(let t=0;t<n;t++){if(o.isInstancedMesh){o.getMatrixAt(t,M);const e=M.elements;if(Math.abs(e[0])+Math.abs(e[1])+Math.abs(e[2])<1e-6)continue;M.premultiply(o.matrixWorld);if(o.instanceColor){o.getColorAt(t,IC);if(IC.r<0)continue}else IC.setRGB(1,1,1)}else{M.copy(o.matrixWorld);IC.setRGB(1,1,1)}nm.getNormalMatrix(M);const v0=v;
         for(let i=0;i<cnt;i++,v++){p3.fromBufferAttribute(A.position,i).applyMatrix4(M);pos[v*3]=p3.x;pos[v*3+1]=p3.y;pos[v*3+2]=p3.z;n3.fromBufferAttribute(A.normal,i).applyMatrix3(nm).normalize();vd[v*4]=pack(n3);if(A.uv){uvv.fromBufferAttribute(A.uv,i);if(mp)uvv.applyMatrix3(mp.matrix);vd[v*4+1]=uvv.x;vd[v*4+2]=uvv.y}vd[v*4+3]=Math.max(0,vm[i]);let r=IC.r,gg=IC.g,b=IC.b;if(vcol){r*=A.color.getX(i);gg*=A.color.getY(i);b*=A.color.getZ(i)}vc[v*4]=Math.sqrt(Math.min(1,Math.max(0,r)))*255;vc[v*4+1]=Math.sqrt(Math.min(1,Math.max(0,gg)))*255;vc[v*4+2]=Math.sqrt(Math.min(1,Math.max(0,b)))*255;vc[v*4+3]=255}
@@ -91,7 +92,7 @@ export function makePhoto(X){const{R,scene}=X;let P=null;
     /* Un écran courbe ou coupé reste vu par les rayons rebondis */
     for(const l of leds)if(!l.ok)mats[l.k*12+11]=mats[l.k*12+11]===3&&!leds.some(q=>q.ok&&q.k===l.k)?5:mats[l.k*12+11];
     for(let i=11;i<mats.length;i+=12)mats[i]=mats[i]===1?1:mats[i]===4?0:mats[i]===5?6:mats[i];
-    return{pos:pos.subarray(0,v*3),vd,vc,idx:idx.subarray(0,ix),nv:v,nt:ix/3,mats,tx,E,Em,couche}}
+    let vr=0;for(let i=11;i<mats.length;i+=12)if(mats[i]===7)vr++;return{vr,pos:pos.subarray(0,v*3),vd,vc,idx:idx.subarray(0,ix),nv:v,nt:ix/3,mats,tx,E,Em,couche}}
   function lampes(co){const A=X.act(),D=[],gb=X.gobos;const w=new T.Vector3();
     for(const l of X.maison())if(l.intensity>0)D.push(l.position.x,l.position.y,l.position.z,.9,...(l.isSpotLight?l.target.position.clone().sub(l.position).normalize().toArray():[0,-1,0]),l.isSpotLight?Math.cos(l.angle):-1,l.color.r*l.intensity*1.5,l.color.g*l.intensity*1.5,l.color.b*l.intensity*1.5,l.decay,l.isSpotLight?Math.cos(l.angle*(1-l.penumbra)):1,-1,0,l.isSpotLight?2:1,1,0,0,1);
     /* Type 2 : douche de salle, hors brume. Le cône reste appliqué par un test de position */
@@ -105,7 +106,7 @@ export function makePhoto(X){const{R,scene}=X;let P=null;
     P.nt=g.nt;const L=lampes(g.couche),n=Math.max(1,g.tx.length),D=new Uint8Array(NT*NT*4*n);g.tx.forEach((t,i)=>D.set(t,i*NT*NT*4));const TA=new T.DataArrayTexture(D,NT,NT,n);TA.format=T.RGBAFormat;TA.wrapS=TA.wrapT=T.RepeatWrapping;TA.minFilter=T.LinearMipmapLinearFilter;TA.magFilter=T.LinearFilter;TA.generateMipmaps=true;TA.needsUpdate=true;
     const Ea=new Float32Array((ME*4+ME)*4);Ea.set(g.E);Ea.set(g.Em,ME*16);const f4=a=>tex1(Float32Array.from(a.length?a:[0,0,0,0]),Math.max(1,a.length/4));
     P.tx=[TA,tex1(g.vd,g.nv),tex1(g.vc,g.nv,T.UnsignedByteType),f4(g.mats),f4(L),tex1(Ea,ME*5)];const h=X.hemi(),F=X.sols();
-    P.m=mat(FRAG,{bvh:P.st,tP:null,tT:TA,tV:P.tx[1],tC:P.tx[2],tM:P.tx[3],tL:P.tx[4],tE:P.tx[5],iP:new T.Matrix4(),iM:new T.Matrix4(),res:new T.Vector2(),uN:1,uG:0,nL:L.length/20,nE:g.E.length/16,uB:TL?4:6,skU:new T.Color(...h.u),skD:new T.Color(...h.d),cut:X.coupe().normal,cutK:X.coupe().constant,ap:0,fd:8,br:.02,uS:1,bA:F[0],bB:F[1]});P.m.defines={BVH_STACK_DEPTH:56,TRI_INTERSECT_EPSILON:'1e-5'};P.m.uniforms.bvh.value=P.st;
+    P.m=mat(FRAG,{bvh:P.st,tP:null,tT:TA,tV:P.tx[1],tC:P.tx[2],tM:P.tx[3],tL:P.tx[4],tE:P.tx[5],iP:new T.Matrix4(),iM:new T.Matrix4(),res:new T.Vector2(),uN:1,uG:0,nL:L.length/20,nE:g.E.length/16,uB:TL?4:7,nV:g.vr,skU:new T.Color(...h.u),skD:new T.Color(...h.d),cut:X.coupe().normal,cutK:X.coupe().constant,ap:0,fd:8,br:.02,uS:1,bA:F[0],bB:F[1]});P.m.defines={BVH_STACK_DEPTH:56,TRI_INTERSECT_EPSILON:'1e-5'};P.m.uniforms.bvh.value=P.st;
     P.lis=mat(LIS,{tA:null,tN:null,tK:null,st:1,sg:.2});P.f=mat(FINP,{tA:null,tB:null,ex:1,bk:.35,sr:1});P.hal=mat(HAL,{tA:null});P.prep=performance.now()-t0;P.nl=L.length/20;P.ne=g.E.length/16;
     etat('Préparation du calcul…');await new Promise(r=>setTimeout(r,30));if(!P)return;quad.material=P.m;try{await R.compileAsync?.(sc,oc)}catch{}if(!P)return;P.pret=1;taille();regl()}
   const O={ouv:0,bru:1,exp:0,lis:1,def:'ecran',n:TL?250:600};
