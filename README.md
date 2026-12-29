@@ -7,7 +7,10 @@ Conception technique de spectacles en 3D : lumière, son, vidéo, structures, ef
 
 Le programme Windows marche sans réseau. Quand il est connecté, il cherche les nouvelles versions à l'ouverture, puis toutes les dix minutes, et les installe tout seul (ou les propose si vous êtes en train de travailler). Il n'est pas signé : au premier lancement, Windows peut afficher un avertissement.
 
-## Version 2026.12.28.3, 28 décembre 2026
+## Version 2026.12.29.1, 29 décembre 2026
+
+- **Faisceaux synchronisés dans le Show à l’américaine** : éventails, cage de lumière, vagues, pas à pas, treillis, plein feu, en bleu profond, blanc et ambre. Choisis tout seuls quand la musique s’y prête, ou à la main dans Show, Musique, Effets.
+- **Morceau d’essai inclus** pour voir ces effets sans importer de son.
 
 - **À la place de l’artiste** : la scène vue par ses yeux, face à une salle remplie.
 
