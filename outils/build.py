@@ -2,7 +2,7 @@
 """Fabrique la version autonome : python3 build.py <dossier de l'appli> <node_modules> <sortie> <version>"""
 import sys,os,re,shutil,json,hashlib
 src,nm,out,ver=sys.argv[1:5];me=os.path.dirname(os.path.abspath(__file__))
-shutil.rmtree(out,ignore_errors=True);shutil.copytree(src,out);j=os.path.join
+assert ver in open(os.path.join(src,'js/version.js')).read(),'js/version.js ne porte pas la même version';shutil.rmtree(out,ignore_errors=True);shutil.copytree(src,out);j=os.path.join
 def cp(a,b): os.makedirs(os.path.dirname(j(out,b)),exist_ok=True);shutil.copy(a,j(out,b))
 cp(j(nm,'three/build/three.module.js'),'lib/three/three.module.js');cp(j(nm,'three-mesh-bvh/build/index.module.js'),'lib/three-mesh-bvh.js');done=set()
 def addon(p):
