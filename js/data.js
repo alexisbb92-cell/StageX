@@ -94,6 +94,7 @@ export const CAT={
  cyclo:{t:'decor',cat:'Rideaux',n:'Cyclorama',f:'flat',w:16,h:8,d:.03,c:'#dcdad4'},
  praticable:{t:'decor',cat:'Scène',n:'Praticable 2 × 1 m',f:'riser',w:2,h:.4,d:1,c:'#26262a'},
  estrade:{t:'decor',cat:'Scène',n:'Estrade, plateforme',f:'riser',w:4,h:.6,d:3,c:'#26262a'},
+ crash:{t:'decor',cat:'Scène',n:'Barrière de concert (crash)',f:'crash',w:4,h:1.2,d:1.15,c:'#8d9299'},
  escalier:{t:'decor',cat:'Scène',n:'Escalier',f:'stairs',w:1.2,h:.8,d:1.2,c:'#2c2c30'},
  bp2:{t:'decor',cat:'Mur LED en dalles',mk:'ROE Visual',n:'Black Pearl BP2V2',f:'led',pn:1,pw:.5,ph:.5,w:6,h:3.5,d:.09,cols:12,rows:7,kg:9.35,Wp:190,Wa:95,px:[176,176],pitch:'2,84',hangM:20,stackM:12,cur:[0,10],c:'#101014',layer:'video',src:'https://www.roevisual.com/uploads/files/Product%20File/Black%20Pearl/bp2v2-brochure-en-feb.-3-2024.pdf'},
  bp3:{t:'decor',cat:'Mur LED en dalles',mk:'ROE Visual',n:'Black Pearl BP3',f:'led',pn:1,pw:.5,ph:.5,w:6,h:3.5,d:.09,cols:12,rows:7,kg:8.7,Wp:170,Wa:85,px:[128,128],pitch:'3,91',c:'#101014',layer:'video',src:'https://www.roevisual.com/uploads/assets/uploads/bp-brochure-preview-mar-29-2022.pdf'},
