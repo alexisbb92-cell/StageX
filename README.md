@@ -7,8 +7,9 @@ Conception technique de spectacles en 3D : lumière, son, vidéo, structures, ef
 
 Le programme Windows marche sans réseau. Quand il est connecté, il cherche les nouvelles versions à l'ouverture, puis toutes les dix minutes, et les installe tout seul (ou les propose si vous êtes en train de travailler). Il n'est pas signé : au premier lancement, Windows peut afficher un avertissement.
 
-## Version 2026.12.31.6, 31 décembre 2026
+## Version 2026.12.31.7, 31 décembre 2026
 
+- **Déplacement libre à la souris** : on attrape l'élément choisi et il suit dans tous les sens, la molette règle la profondeur.
 - **Barrières de concert** autour de la scène et de l'avancée, avec un couloir de sécurité vide.
 - **Rien au sol dans le public** : les rappels sont toujours en l'air, au plafond ou en haut de grands totems entourés de barrières.
 - **Sur ordinateur** : tous les panneaux s'ouvrent sur le côté, la 3D garde toute la hauteur.
