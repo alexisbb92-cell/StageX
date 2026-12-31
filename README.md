@@ -7,7 +7,12 @@ Conception technique de spectacles en 3D : lumière, son, vidéo, structures, ef
 
 Le programme Windows marche sans réseau. Quand il est connecté, il cherche les nouvelles versions à l'ouverture, puis toutes les dix minutes, et les installe tout seul (ou les propose si vous êtes en train de travailler). Il n'est pas signé : au premier lancement, Windows peut afficher un avertissement.
 
-## Version 2026.12.29.2, 29 décembre 2026
+## Version 2026.12.31.1, 31 décembre 2026
+
+- **Propagation du son dans la vraie salle** : le son suit les gradins, les balcons, les murs et le plafond, avec les échos et les retards des rappels. Échogramme à la place choisie, carte des places avec écho, claquement à écouter.
+- **Moteurs** : toujours attachés à leur pont, ils ne se dégroupent plus.
+- **Artistes** : deux retours posés d'office devant chacun, qui le suivent.
+- **Zoom** : plus de butée en s'approchant.
 
 - **Bouton « Rechercher les mises à jour »** : dans Dossier, dans le menu d'affichage et dans la recherche.
 
