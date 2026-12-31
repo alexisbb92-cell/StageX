@@ -3,6 +3,7 @@ import {CAT} from './data.js';
 import {analyse} from './rigging.js';
 import {rappelsAir,totemsRappel} from './kitson.js';
 import {anneau,autour,plat} from './barriere.js';
+import {bord} from './bord.js';
 /* Palettes du show : bannière, néon de casino, stade, or, nuit bleue */
 export const USL=[['Bannière',['#e0142f','#1b45ff','#ffffff'],'croise','eventail'],['Las Vegas',['#ff2f6e','#ffb02e','#fff3d6'],'chenille','croise'],['Stade',['#2a6bff','#ffffff','#e0142f'],'eventail','croise'],['Or',['#ffb02e','#ff4a1f','#fff0cf'],'balayage','cercle'],['Nuit bleue',['#1b45ff','#7a2bff','#d9e6ff'],'vague','cercle']];
 /* Le nom de l'artiste revient dans chaque type de partie, avec un effet différent */
@@ -21,7 +22,7 @@ function places(V,n,F,max,evite=[]){const m=V.v.m,g=V.rg,ok=s=>!s.hid&&Math.abs(
 export function americain({V,mk,hangAt,evenU,motTop,base}){
   const m=V.v.m,g=[],cnt={},nm=b=>b+' '+(cnt[b]=(cnt[b]||0)+1),r2=v=>+v.toFixed(2),xl=!!m.bowl&&!m.bowl.nw,
     F=m.frameZ,B=Math.max(m.backZ,F-(xl?18:15)),W=Math.min(m.frameW,xl?60:34),hw=W/2,D=F-B,big=W>=14,H=Math.min(xl?15:8.4,m.gridH-1.5),air=!!m.open,
-    A=(k,p,q={},x={})=>{const o=mk(k,p.map(r2),q,x);g.push(o);return o},two=(f)=>{for(const s of[-1,1])f(s,s<0?'jardin':'cour')};
+    A=(k,p,q={},x={})=>{const o=mk(k,p.map(r2),q,x);g.push(o);return o},two=(f)=>{for(const s of[-1,1])f(s,s<0?'jardin':'cour')},BD=bord(m),/* au nez de scène : sur la ligne du bord, tourné avec elle */nez=(k,x,d,q={},y={})=>{const b=BD.rond?BD.pt(x,d):{x,z:F+d,ry:0};return A(k,[b.x,0,b.z],q,{...y,ry:+((y.ry||0)+b.ry).toFixed(1)})};
   /* Son : la diffusion calculée pour la salle ; les pendrillons partent, ils cacheraient l’écran géant */
   const keep=new Set(base.filter(o=>['array','spk','sub'].includes(CAT[o.k].t)).map(o=>o.id));base.forEach(o=>{if(keep.has(o.parent))keep.add(o.id)});g.push(...base.filter(o=>keep.has(o.id)));
   /* Décor : estrade, escalier central, étoiles, avancée dans le public debout */
@@ -34,7 +35,7 @@ export function americain({V,mk,hangAt,evenU,motTop,base}){
   /* Vidéo : écran géant, contremarches, bandeau du nez de scène */
   geant({V,A,F,B,W,xl});
   const fc=Math.floor((pw-sw)/2/.5);if(fc>0)two((s,n)=>A('bp3',[s*(sw/2+fc*.25+.02),0,pz+1.09],{cols:fc,rows:2},{name:'Contremarche LED '+n}));
-  const nr=Math.floor((m.lift-.05)/.5);if(nr>0&&!m.grid){const c=Math.floor((hw-1.4)/.5);two((s,n)=>A('g500',[s*(1.4+c*.25),-m.lift+(m.lift-nr*.5)/2,F+.08],{cols:c,rows:nr},{name:'Nez de scène LED '+n}))}
+  const nr=Math.floor((m.lift-.05)/.5);if(nr>0&&!m.grid){const c=Math.floor((hw-1.4)/.5);if(BD.rond)for(let i=0;i*2+2<=c;i++)two((s,n)=>{const b=BD.pt(s*(1.9+i),.1);A('g500',[b.x,-m.lift+(m.lift-nr*.5)/2,b.z],{cols:2,rows:nr},{ry:b.ry,name:'Nez de scène LED '+n+' '+(i+1)})});else two((s,n)=>A('g500',[s*(1.4+c*.25),-m.lift+(m.lift-nr*.5)/2,F+.08],{cols:c,rows:nr},{name:'Nez de scène LED '+n}))}
   /* Ponts : le nombre de moteurs augmente tant que la travée sort de la table ; une scène large reçoit plusieurs travées */
   const tr=(n,x,y,z,full,mix,tot,sv)=>{const sc=v=>Math.max(1,Math.round(v*Math.min(1.25,full/12)));let best=null;for(let k=full>10?3:2;k<8;k++){const L=[],t=mk(big?'h40v':'h30v',[r2(x),r2(y),r2(z)],{len:full,...(tot?{tot:1}:{})},{name:n}),a=[],R=mix.map(([q,c,l])=>({q,l,c:sc(c),d:0})),N=R.reduce((s,b)=>s+b.c,0);
       for(let i=0;i<N;i++){const b=R.reduce((x,y)=>(y.d+.5)/y.c<(x.d+.5)/x.c?y:x);b.d++;a.push(b)}L.push(t);
@@ -56,7 +57,7 @@ export function americain({V,mk,hangAt,evenU,motTop,base}){
   const nf=xl?12:big?8:4;for(let i=0;i<nf;i++){const u=i/(nf-1)*2-1,s=u<0?-1:1;A(air?'ipointe':'megapointe',[s*(pw/2+.55+(Math.abs(u)-1/(nf-1))*Math.max(.4,hw-pw/2-1.5)),0,B+2.05],{floor:1,tilt:-20,zoom:4},{name:nm('Beam sol')})}
   const nb=Math.max(2,Math.min(10,Math.floor(pw/1.7)));for(let i=0;i<nb;i++)A('x4bar20',[(i/(nb-1)*2-1)*(pw/2-.6),ph,pz-.75],{floor:1,tilt:-14,zoom:12},{name:nm('Barre estrade')});
   const np=Math.max(4,Math.min(16,2*Math.floor(W/4.4)));for(let i=0;i<np;i++){const u=i/(np-1)*2-1;A(['cx60','parq418','parcob'][Math.min(i,np-1-i)%3],[u*(hw-.5),0,B+1.02],{floor:1,tilt:-8},{name:nm('Par sol')})}
-  const nz=Math.max(2,2*Math.floor(W/6));for(let i=0;i<nz;i++)A(Math.min(i,nz-1-i)%2?'sunstrip':'barled',[(i/(nz-1)*2-1)*(hw-1.2),0,F-.95],{floor:1,tilt:12},{name:nm('Rampe de nez')});
+  const nz=Math.max(2,2*Math.floor(W/6));for(let i=0;i<nz;i++)nez(Math.min(i,nz-1-i)%2?'sunstrip':'barled',(i/(nz-1)*2-1)*(hw-1.2),-.95,{floor:1,tilt:12},{name:nm('Rampe de nez')});
   if(big)for(const u of xl?[.35,.62,.92]:[.8])two(s=>A('laser',[s*u*hw,0,B+2.9],{floor:1,tilt:-35},{name:nm('Laser')}));
   /* Au-dessus du public d'une salle fermée : ponts et second cercle */
   let Hs=99;if(xl&&!air){const n=m.hallBack>80?4:3;for(let i=0;i<n;i++){const z=F+7+i*9;for(const x of[-19,0,19])Hs=Math.min(Hs,H-1.5+V.haut(x,H-1.5,z)-1.4)}Hs=r2(Math.min(Hs,H+2));if(Hs>7){for(let i=0;i<n;i++){const z=F+7+i*9;for(const s of ns>1?[-1,1]:[0])tr(nm('Pont salle'),s*10.6,Hs,z,20,i%2?[['huracan',2,'Spot salle'],['lyrespot',3,'Spot salle'],['blind2',4,'Blinder'],['x4bar10',3,'Barre salle']]:[['perseo',3,'Spot salle'],['spiider',3,'Wash salle'],['blind8',3,'Blinder'],['jdc1',2,'Strobe']],1)}cercle(F+(av?av+2:11.5),Hs-2.2,10,1)}}
@@ -81,12 +82,12 @@ export function americain({V,mk,hangAt,evenU,motTop,base}){
   const wa=Math.min(W,34),dz=F-(big?3.6:2.7);for(const u of big?[-.24,-.12,.12,.24]:[-.15,.15])P('danseuse','Danseuse',u*wa,0,dz-(Math.abs(u)>.2?0:.8));P('guitariste','Guitariste',-wa*.34,0,dz-.9);P('musicien','Musicien',wa*.34,0,dz-.9);if(big)two(s=>P('danseuse','Danseuse',s*pw*.32,ph,pz+.35));
   /* SFX de scène : le nombre suit la largeur */
   const lin=(n,a,b,f)=>{for(let i=0;i<n;i++)two(s=>f(s*(n>1?a+(b-a)*i/(n-1):b)*hw,s))},nsp=Math.max(2,Math.min(8,Math.round(hw/2.4)));
-  lin(nsp,.2,.93,x=>A('sparkular',[x,0,F-.4],{H:Math.min(4,H-3)>3?4:3},{name:nm('Sparkular')}));
+  lin(nsp,.2,.93,x=>nez('sparkular',x,-.4,{H:Math.min(4,H-3)>3?4:3},{name:nm('Sparkular')}));
   if(av)for(const z of[F+av*.45,F+av+3.4])two(s=>A('sparkular',[s*(z>F+av?2.4:.95),0,z],{H:3},{name:nm('Sparkular')}));
   if(m.gridH>=9.5)lin(Math.max(1,Math.min(6,Math.round(hw/4))),big?.42:.7,.86,x=>A('stageflame',[x,0,B+1.4],{H:m.gridH>12&&xl?4:3},{name:nm('Flamme')}));
   if(xl)lin(ns>1?3:2,.55,.95,x=>A('flameblazer',[x,0,zm+1],{},{name:nm('Grande flamme')}));
-  lin(Math.max(1,Math.min(6,Math.round(hw/3.2))),big?.3:.55,.8,x=>A('co2jet',[x,0,F-1.1],{H:Math.min(6,Math.floor(H)-1)},{name:nm('CO₂')}));
-  lin(xl?2:1,.7,.97,(x,s)=>A(xl?'blaster':'canon',[x,0,F-.7],{tilt:xl?24:36,H:xl?12:7},{ry:-s*62,name:nm('Confettis')}));
+  lin(Math.max(1,Math.min(6,Math.round(hw/3.2))),big?.3:.55,.8,x=>nez('co2jet',x,-1.1,{H:Math.min(6,Math.floor(H)-1)},{name:nm('CO₂')}));
+  lin(xl?2:1,.7,.97,(x,s)=>nez(xl?'blaster':'canon',x,-.7,{tilt:xl?24:36,H:xl?12:7},{ry:-s*62,name:nm('Confettis')}));
   if(big)lin(xl?2:1,.4,.8,x=>A('swirl',[x,H-1,F-2.4],{},{name:nm('Pluie de confettis')}));
   if(Hs<99&&Hs>7)for(const z of[F+11.5,F+20.5])two(s=>A('swirl',[s*8,Hs-1,z],{},{name:nm('Pluie de confettis')}));
   else if(!xl){const z=F+(m.hallBack-F)*.4,y=V.haut(0,V.fy+.3,z)+V.fy-1.4;if(y>5)two(s=>A('swirl',[s*Math.min(5,m.hallW*.2),y,z],{},{name:nm('Pluie de confettis')}))}

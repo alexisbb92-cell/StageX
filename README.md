@@ -7,6 +7,11 @@ Conception technique de spectacles en 3D : lumière, son, vidéo, structures, ef
 
 Le programme Windows marche sans réseau. Quand il est connecté, il cherche les nouvelles versions à l'ouverture, puis toutes les dix minutes, et les installe tout seul (ou les propose si vous êtes en train de travailler). Il n'est pas signé : au premier lancement, Windows peut afficher un avertissement.
 
+## Version 2026.12.31.12, 31 décembre 2026
+
+- **Tout suit la forme de la scène** : dans les salles au bord arrondi (Grande Seine, auditorium de la Seine Musicale, Sartrouville, Athénée), les barrières longent la courbe, et les subs, front fills, effets et rampes posés au bord s'alignent et se tournent avec elle.
+- Pour un projet déjà commencé : Installer, Décors, « Suivre la forme de la scène ».
+
 ## Version 2026.12.31.11, 31 décembre 2026
 
 - **Moteur 3D allégé** : ce qui est hors champ n'est plus dessiné, les objets lointains passent en version légère, l'image s'affine dès que la vue se pose. Sur une scène d'essai de 2 000 éléments : 35,4 millions de triangles par image avant, 6,6 millions après ; annuler passe de 705 à 42 millisecondes.
