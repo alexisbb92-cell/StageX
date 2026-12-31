@@ -15,13 +15,13 @@ void main(){float d0=texture2D(tD,u).x;float nb=ign(gl_FragCoord.xy+seed*5.588);
  vec3 p=vp(u),n=nrm(p),v=ort>.5?vec3(0.,0.,1.):normalize(-p);if(dot(n,v)<0.)n=-n;p+=n*(.002-.0006*p.z);
  float R=clamp(R0-R1*p.z,R0,5.),rp=R*P[1][1]*.5/(ort>.5?1.:-p.z);float asp=px.y/px.x;rp=min(rp,.22);
  vec3 p0=vp(u);float n1=nb,n2=fract(sin(dot(gl_FragCoord.xy+seed*1.7,vec2(12.9898,78.233)))*43758.5453);float vis=0.;vec3 bounce=vec3(0.);
- for(int i=0;i<${sl};i++){float a=(float(i)+n1)*3.14159265/float(${sl});vec2 o=vec2(cos(a),sin(a));
+ ${sl?`for(int i=0;i<${sl};i++){float a=(float(i)+n1)*3.14159265/float(${sl});vec2 o=vec2(cos(a),sin(a));
   vec3 dv=vec3(o,0.),sn=normalize(cross(dv,v)),pn=n-sn*dot(n,sn),od=dv-v*dot(dv,v);float ln=max(length(pn),1e-4),cn=clamp(dot(pn,v)/ln,-1.,1.),g=sign(dot(od,pn))*acos(cn),sg=sin(g);
   for(int k=0;k<2;k++){float s=k==0?-1.:1.,hc=cos(g+s*1.5708);float lo=hc;
    for(int j=0;j<${st};j++){float t=(float(j)+n2)/float(${st});t=t*t+.012;vec2 q=u+o*s*vec2(rp/asp,rp)*t;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)break;vec3 w=vp(q)-p;float l=length(w);w/=l;float f=clamp(1.-l*l/(R*R),0.,1.),h=dot(w,v);
      float nh=mix(hc,max(hc,h),f);if(nh>hc){vec3 c=min(texture2D(tC,q).rgb,vec3(6.));bounce+=c*(nh-hc)*max(dot(n,w),0.)*f;}hc=nh;}
    float h=s*acos(clamp(hc,-1.,1.));h=g+clamp(h-g,-1.5708,1.5708);vis+=ln*.25*(-cos(2.*h-g)+cn+2.*h*sg);}}
- vis=clamp(vis/float(${sl}),0.,1.);bounce*=gi/float(${sl}*2);
+ vis=clamp(vis/float(${sl}),0.,1.);bounce*=gi/float(${sl}*2);`:'vis=1.;'}
  vec3 base=texture2D(tC,u).rgb;float mb=max(max(base.r,base.g),max(base.b,.001));vec3 col=bounce*mix(vec3(.35),base/mb,.65)*.8;
  ${ss?`if(ort<.5){vec3 wp=(iV*vec4(p,1.)).xyz,wn=(iV*vec4(n,0.)).xyz;if(wn.y>.93){float gl=0.,ro=0.,id=-1.;for(int i=0;i<3;i++){vec4 A=bA[i],B=bB[i];if(wp.x>A.x&&wp.x<A.y&&wp.z>A.z&&wp.z<A.w&&wp.y>B.x&&wp.y<B.y){gl=B.z;ro=B.w;id=float(i);}}
   if(gl>0.){vec3 un=vec3(0.,1.,0.);if(ro<0.){ro=.012;vec2 g=wp.xz*2.1;float h=b2(g+uT*vec2(.35,.22));un=normalize(vec3((h-b2(g+vec2(.05,0.)+uT*vec2(.35,.22)))*.5,1.,(h-b2(g+vec2(0.,.05)+uT*vec2(.35,.22)))*.5));}else{/* Vernis inégal : passages polis, zones mates */float w=b2(wp.xz*.55)*.55+b2(wp.xz*2.3+7.)*.3+b2(wp.xz*9.)*.15;w=smoothstep(.25,.75,w);gl*=mix(.6,1.3,w);ro*=mix(1.7,.55,w);}
@@ -53,16 +53,16 @@ export function makeRendu(R,scene){
   const VS2=new T.Scene();VS2.matrixWorldAutoUpdate=false;const cc=new T.Color(),noir=new T.DataTexture(new Uint8Array(4),1,1);noir.needsUpdate=true;
   let q=null,W=0,H=0,vol=null,aoL=null,main=null,ao=[],bl=[],acc=null,n=0,aoM=null,k=1,big=false,mr=null;const mc=new T.PerspectiveCamera(),v1=new T.Vector3(),v2=new T.Vector3(),pl=new T.Plane(),q4=new T.Vector4(),cp=new T.Vector4();
   /* Miroir de sol : la scène rendue depuis l'autre côté du plan, une fois, dès que la vue se pose */
-  const miroir=(cam,U)=>{const m=A.mir;U.rI.value=-9;if(!m||cam.isOrthographicCamera||cam.matrixWorld.elements[13]<m.y+.08)return;const w=Math.max(2,Math.round(W*q.mir)),h=Math.max(2,Math.round(H*q.mir));if(!mr||mr.width!==w||mr.height!==h){mr?.depthTexture?.dispose();mr?.dispose();mr=rt(w,h,{depthBuffer:true});mr.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType)}
+  const miroir=(cam,U)=>{const m=q.mir?A.mir:null;U.rI.value=-9;if(!m||cam.isOrthographicCamera||cam.matrixWorld.elements[13]<m.y+.08)return;const w=Math.max(2,Math.round(W*q.mir)),h=Math.max(2,Math.round(H*q.mir));if(!mr||mr.width!==w||mr.height!==h){mr?.depthTexture?.dispose();mr?.dispose();mr=rt(w,h,{depthBuffer:true});mr.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType)}
     const y=m.y,f=p=>{p.y=2*y-p.y;return p};cam.getWorldDirection(v2);v1.setFromMatrixPosition(cam.matrixWorld);v2.add(v1);mc.up.set(0,1,0).applyQuaternion(cam.getWorldQuaternion(new T.Quaternion()));mc.up.y*=-1;mc.position.copy(f(v1));mc.lookAt(f(v2));mc.layers.mask=cam.layers.mask;mc.near=cam.near;mc.far=cam.far;mc.updateMatrixWorld();mc.projectionMatrix.copy(cam.projectionMatrix);
     U.rM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mc.projectionMatrix).multiply(mc.matrixWorldInverse);
     pl.setFromNormalAndCoplanarPoint(v1.set(0,1,0),v2.set(0,y,0)).applyMatrix4(mc.matrixWorldInverse);cp.set(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant);const e=mc.projectionMatrix.elements;q4.set((Math.sign(cp.x)+e[8])/e[0],(Math.sign(cp.y)+e[9])/e[5],-1,(1+e[10])/e[14]);cp.multiplyScalar(2/cp.dot(q4));e[2]=cp.x;e[6]=cp.y;e[10]=cp.z+1-.004;e[14]=cp.w;mc.projectionMatrixInverse.copy(mc.projectionMatrix).invert();
-    const hid=(A.hide?.()||[]).filter(o=>o.visible);hid.forEach(o=>o.visible=false);R.setRenderTarget(mr);R.render(scene,mc);hid.forEach(o=>o.visible=true);U.tR.value=mr.texture;U.tRD.value=mr.depthTexture;U.rP.value.copy(mc.projectionMatrixInverse);U.rH.value=y;U.rI.value=m.i};
+    const hid=(A.hide?.()||[]).filter(o=>o.visible);hid.forEach(o=>o.visible=false);A.tri?.(cam,mc);R.setRenderTarget(mr);R.render(scene,mc);hid.forEach(o=>o.visible=true);A.tri?.(cam);U.tR.value=mr.texture;U.tRD.value=mr.depthTexture;U.rP.value.copy(mc.projectionMatrixInverse);U.rH.value=y;U.rI.value=m.i};
   const blurM=mat(BLUR,{tA:null,tD:null,iP:M(),dir:V()}),dn=mat(DOWN,{tA:null,px:V(),th:0}),up=mat(UP,{tA:null,tB:null,px:V(),k:1}),fin=mat(FIN,{tV:null,tC:null,tA:null,tB:null,tD:null,iP:M(),lp:V(),ex:1,bk:.1,ak:1.35,vg:.35,hasA:1,srgb:1,sd:0}),sm=mat(SHOW,{tA:null,px:V(),sh:.12}),bx=[0,1,2].map(()=>new T.Vector4(9e9,9e9,0,0)),by=[0,1,2].map(()=>new T.Vector4());
   const add=mat(SHOW.replace('vec4(c+(n-.5)/255.,1.)','vec4(texture2D(tA,u).rgb,sh)'),{tA:null,px:V(),sh:1});add.transparent=true;add.blending=T.CustomBlending;add.blendSrc=T.SrcAlphaFactor;add.blendDst=T.OneMinusSrcAlphaFactor;
   const free=()=>{for(const t of[main,vol,acc,A.tmp,mr,...ao,...bl])t?.dispose();vol=null;mr?.depthTexture?.dispose();mr=null;main?.depthTexture?.dispose();main=acc=A.tmp=null;ao=[];bl=[]};
-  const A={ok:okF,q:null,tmp:null,exp:1,air:{c:new T.Color(0),a:new T.Vector3(),b:new T.Vector3(),t:{value:0}},mir:null,hide:null,
-    set(name){q=QUAL[name]||QUAL.moyen;A.q=q;free();W=H=0;if(aoM){aoM.dispose();if(aoL!==aoM)aoL?.dispose();aoM=aoL=null}const mk=(a,b,c,d)=>mat(AO(a,b,c,d),{tV:noir,tR:null,tRD:null,rM:M(),rP:M(),rH:0,rI:-9,uT:0,fC:A.air.c,f0:A.air.a,f1:A.air.b,tC:null,tD:null,P:M(),iP:M(),iV:M(),px:V(),R0:.55,R1:.05,seed:0,gi:.85,ort:0,bA:bx,bB:by});if(q.pipe){aoM=mk(q.ao[0],q.ao[1],q.ssr,q.air);/* En mouvement : même calcul, moins de pas */aoL=q.ao[0]>1?mk(1,4,16,5):aoM}},
+  const A={ok:okF,q:null,tmp:null,exp:1,air:{c:new T.Color(0),a:new T.Vector3(),b:new T.Vector3(),t:{value:0}},mir:null,hide:null,sur:{},
+    set(name){q={...(QUAL[name]||QUAL.moyen),...A.sur};A.q=q;free();W=H=0;if(aoM){aoM.dispose();if(aoL!==aoM)aoL?.dispose();aoM=aoL=null}const mk=(a,b,c,d)=>mat(AO(a,b,c,d),{tV:noir,tR:null,tRD:null,rM:M(),rP:M(),rH:0,rI:-9,uT:0,fC:A.air.c,f0:A.air.a,f1:A.air.b,tC:null,tD:null,P:M(),iP:M(),iV:M(),px:V(),R0:.55,R1:.05,seed:0,gi:.85,ort:0,bA:bx,bB:by});if(q.pipe){aoM=mk(q.ao[0],q.ao[1],q.ssr,q.air);/* En mouvement : même calcul, moins de pas */aoL=q.ao[0]>1?mk(1,4,16,5):aoM}},
     vol:null,prep:null,
     /* Pendant un show, l'affinage et le miroir ne servent pas : leur mémoire est rendue */
     leger(){if(!acc&&!mr)return;acc?.dispose();A.tmp?.dispose();mr?.depthTexture?.dispose();mr?.dispose();acc=A.tmp=mr=null;n=0},
@@ -72,7 +72,7 @@ export function makeRendu(R,scene){
     size(){const s=R.getDrawingBufferSize(V());const f0=q.sup&&R.getPixelRatio()<1.6?q.sup:1,f=Math.min(f0,Math.sqrt(q.px/(s.x*s.y)))*k,w=Math.round(s.x*f),h=Math.round(s.y*f);if(w===W&&h===H)return;free();W=w;H=h;n=0;
       main=rt(w,h,{samples:R.getPixelRatio()>=1.5?Math.min(2,q.msaa):q.msaa,depthBuffer:true});main.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);const hw=Math.ceil(w/2),hh=Math.ceil(h/2);ao=[rt(hw,hh),rt(hw,hh)];{const v=Math.min(1,.5/k);vol=rt(Math.ceil(w*v),Math.ceil(h*v))}let a=w,b=h;for(let i=0;i<q.bl;i++){a=Math.ceil(a/2);b=Math.ceil(b/2);bl.push([rt(a,b),rt(a,b)])}bl=bl.flat()},
     /* Image complète ; cum = image d'affinage, posée sur les précédentes */
-    render(cam,cum){const sR=R.toneMapping;A.size();const ac=R.autoClear,am=cum?aoM:aoL,lm=cam.layers.mask;if(!cum)n=0;if(!cum||n===0)A.prep?.(cam);scene.matrixWorldAutoUpdate=false;if(cum&&!acc){acc=rt(W,H);A.tmp=rt(W,H,{type:T.UnsignedByteType});n=0}R.autoClear=true;if(!cum)am.uniforms.rI.value=-9;else if(n===0||!mr&&A.mir)miroir(cam,aoM.uniforms);
+    render(cam,cum){const sR=R.toneMapping;A.size();const ac=R.autoClear,am=cum?aoM:aoL,lm=cam.layers.mask;if(!cum)n=0;if(!cum||n===0)A.prep?.(cam,cum);scene.matrixWorldAutoUpdate=false;if(cum&&!acc){acc=rt(W,H);A.tmp=rt(W,H,{type:T.UnsignedByteType});n=0}R.autoClear=true;if(!cum)am.uniforms.rI.value=-9;else if(n===0||!mr&&A.mir&&q.mir)miroir(cam,aoM.uniforms);
       if(cum){n++;const h=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};cam.setViewOffset(W,H,h(n,2)-.5,h(n,3)-.5,W,H)}
       cam.layers.set(0);R.setRenderTarget(main);R.render(scene,cam);
       /* Faisceaux, flammes et fumées : demi-définition, devant ou derrière selon la profondeur */
@@ -86,7 +86,7 @@ export function makeRendu(R,scene){
       if(cum){cam.clearViewOffset();F.srgb.value=1;pass(fin,A.tmp);R.autoClear=false;add.uniforms.tA.value=A.tmp.texture;add.uniforms.sh.value=1/n;pass(add,acc);R.autoClear=true;if(n>=3||n>=q.acc){sm.uniforms.tA.value=acc.texture;sm.uniforms.px.value.set(1/W,1/H);pass(sm,null)}}
       else pass(fin,null);
       R.setRenderTarget(null);R.autoClear=ac;return n},
-    get fl(){return[bx,by]},get n(){return n},get full(){return n>=q.acc},reset(){n=0},free};
+    get fl(){return[bx,by]},get n(){return n},get full(){return n>=q.acc},get octets(){const rt=t=>t?t.width*t.height*((t.texture.type===T.UnsignedByteType?4:8)*Math.max(1,t.samples+(t.samples?1:0))+(t.depthTexture?4:0)):0;return[main,vol,acc,A.tmp,mr,...ao,...bl].reduce((a,t)=>a+rt(t),0)},reset(){n=0},free};
   return A}
 /* Sonde : la salle éclaire et se reflète dans ses propres objets */
 export function makeSonde(R,scene,size){const cr=new T.WebGLCubeRenderTarget(size,{type:T.HalfFloatType,generateMipmaps:false}),cc=new T.CubeCamera(.25,400,cr);let last=null;const pm=new T.PMREMGenerator(R);

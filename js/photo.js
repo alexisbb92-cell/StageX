@@ -70,7 +70,7 @@ export function makePhoto(X){const{R,scene}=X;let P=null;
   const dess=(m,t)=>{quad.material=m;R.setRenderTarget(t);R.render(sc,oc)};
   const ok=()=>R.capabilities.isWebGL2&&!!R.extensions.get('EXT_color_buffer_float');
   /* ---------- La scène visible, réunie en une seule liste de triangles ---------- */
-  function scene3d(){const L=[],hors=new Set(X.hors());scene.updateMatrixWorld(true);const cam=X.cam();
+  function scene3d(){const L=[],hors=new Set(X.hors());scene.updateMatrixWorld(true);const cam=X.cam();/* Tous les éléments, en détail complet, même hors champ */X.plein();
     const add=(o)=>{if(!o.isMesh||!o.visible||!(o.layers.mask&1)||!o.geometry.attributes.position)return;const ms=[].concat(o.material);if(ms.every(m=>m.isShaderMaterial||m.isRawShaderMaterial||!m.visible||m.colorWrite===false||m.blending===T.AdditiveBlending||m.transparent&&m.opacity<.5&&!verre(m)))return;L.push(o)};
     const marche=o=>{if(!o.visible||hors.has(o))return;add(o);for(const c of o.children)marche(c)};marche(scene);
     let nv=0,ni=0;for(const o of L){const c=o.isInstancedMesh?o.count:1,g=o.geometry;nv+=g.attributes.position.count*c;ni+=(g.index?g.index.count:g.attributes.position.count)*c}

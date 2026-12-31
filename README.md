@@ -7,7 +7,14 @@ Conception technique de spectacles en 3D : lumière, son, vidéo, structures, ef
 
 Le programme Windows marche sans réseau. Quand il est connecté, il cherche les nouvelles versions à l'ouverture, puis toutes les dix minutes, et les installe tout seul (ou les propose si vous êtes en train de travailler). Il n'est pas signé : au premier lancement, Windows peut afficher un avertissement.
 
-## Version 2026.12.31.10, 31 décembre 2026
+## Version 2026.12.31.11, 31 décembre 2026
+
+- **Moteur 3D allégé** : ce qui est hors champ n'est plus dessiné, les objets lointains passent en version légère, l'image s'affine dès que la vue se pose. Sur une scène d'essai de 2 000 éléments : 35,4 millions de triangles par image avant, 6,6 millions après ; annuler passe de 705 à 42 millisecondes.
+- **Centre de réglages** (bouton en haut à droite) : textures, ombres, reflets, lissage, ombres de contact, distance, matériaux, effets, limite d'images par seconde, quatre modes, mémoire, animations, densité, taille et place des outils. Un bouton mesure l'appareil et choisit les meilleurs réglages.
+- **Moniteur** : images par seconde, temps par image, processeur, carte graphique, mémoires, polygones, textures, temps de chargement, avec un diagnostic qui propose des corrections.
+- **Travail protégé** : brouillon écrit à chaque modification, 12 copies de secours, reprise de la scène après un arrêt brutal ou une panne de la carte graphique.
+- **Modèles lourds** : les gros fichiers OBJ se lisent sans bloquer le logiciel, et tout modèle trop lourd est allégé à l'import.
+- Le moteur se met en veille quand rien ne bouge.
 
 - **Atelier de décors** (Installer, Décors) : on décrit un décor avec ses mots, il se construit en 3D sur la scène, puis on le retouche en parlant (« Agrandis les arbres de 30 % », « Remplace le sol par du béton noir »). Arbres, rochers, maisons, châteaux, structures métalliques, néons, écrans, mobilier : chaque élément est un vrai volume aux cotes réelles, à déplacer, tourner, redimensionner, recolorer, dupliquer ou grouper. Image de référence, bibliothèque de décors à réutiliser, export et import.
 - L'atelier marche sans réseau avec son interprète intégré. Pour décrire n'importe quel décor librement, on peut y relier Claude avec sa propre clé d'API Anthropic, gardée sur l'appareil.
