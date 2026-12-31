@@ -1,6 +1,6 @@
 // Échanges : export MVR et GDTF, lien en lecture seule, synchronisation entre appareils.
 import * as T from 'three';
-export const SITE='https://alexisbb92-cell.github.io/plateau3d/';
+export const SITE='https://alexisbb92-cell.github.io/StageX/';
 const x9=s=>String(s??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'})[c]).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,''),asc=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .-]+/g,' ').replace(/ +/g,' ').trim();
 /* Identifiants stables : réimporter le même projet remplace les mêmes appareils */
 const guid=s=>{const h=n=>{let a=2166136261^n;for(const c of s)a=Math.imul(a^c.charCodeAt(0),16777619)>>>0;a^=a>>>13;a=Math.imul(a,0x5bd1e995)>>>0;return((a^a>>>15)>>>0).toString(16).padStart(8,'0')},q=h(1)+h(77)+h(1234)+h(99991);return`${q.slice(0,8)}-${q.slice(8,12)}-4${q.slice(13,16)}-a${q.slice(17,20)}-${q.slice(20,32)}`.toUpperCase()};

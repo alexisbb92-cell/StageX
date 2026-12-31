@@ -31,7 +31,7 @@ const port = "47831"
 const hote = "127.0.0.1:" + port
 
 // Les nouvelles versions viennent du site, sans rien à régler
-var site = "https://alexisbb92-cell.github.io/plateau3d/"
+var site = "https://alexisbb92-cell.github.io/StageX/"
 
 type manifeste struct {
 	Version  string            `json:"version"`
@@ -133,7 +133,12 @@ func (s *serveur) adresse() string {
 	if err != nil {
 		return site
 	}
-	return strings.TrimSpace(string(b))
+	a := strings.TrimSpace(string(b))
+	// Le dépôt a changé de nom : l'ancienne adresse enregistrée mène au nouveau site
+	if strings.HasPrefix(strings.ToLower(a), "https://alexisbb92-cell.github.io/plateau3d") {
+		return site
+	}
+	return a
 }
 func (s *serveur) dit(t string) {
 	s.mu.Lock()
