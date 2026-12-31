@@ -1,5 +1,6 @@
 // Données. Statut s : 1 = officielle vérifiée, 2 = estimée à confirmer, 3 = indisponible.
 // Règle : une valeur sans source officielle ne reçoit jamais le statut 1.
+import {DEC} from './decorgen.js';
 const SR='http://www.theatre-sartrouville.com/wp-content/uploads/2019/06/fichetech_GrandeSalle.pdf';
 const CQ='https://www.104.fr/media/espaces-a-louer/salle-400-fiche-technique-104-paris.pdf';
 const AT='https://www.athenee-theatre.com/media/pdf/GS_fiche_technique_generale_v2.pdf';
@@ -121,6 +122,8 @@ export const CAT={
  artiste:{t:'decor',cat:'Mobilier',n:'Personne, échelle humaine',f:'person',w:.5,h:1.75,d:.3,c:'#4c5560',nomass:1},
  import:{t:'decor',cat:'Import',n:'Objet importé',f:'import',w:1,h:1,d:1,c:'#8a8a90'}
 };
+/* Éléments de l'atelier de décors : fabriqués par decorgen.js */
+for(const k in DEC){const e=DEC[k];CAT['d_'+k]={t:'decor',cat:e.cat,n:e.n,f:'gen',g:k,w:e.w,h:e.h,d:e.d,...(e.hang?{hang:1}:{}),...(k==='libre'?{old:1}:{})}}
 // Prolyte H30V : portée → [UDL kg/m, charge ponctuelle centrée kg]
 export const H30V={3:[649,1667.9],4:[485.3,1298.1],5:[387.1,1074.2],6:[321.6,914.4],7:[255.6,794.4],8:[194.4,700.6],9:[152.4,625.2],10:[122.3,563.2],11:[100.1,511],12:[83.2,466.5],13:[70.1,428],14:[59.6,394.3],15:[51.2,364.5],16:[44.3,337.8],17:[38.6,313.8],18:[33.8,292],19:[29.8,272.2],20:[26.3,253.9]};
 CAT.h30v.tab=H30V;Object.assign(CAT.ring,{old:1,note:'Ancien pont circulaire : préférez Cercle 30 ou Cercle 40.'});CAT.spiider.sh='wash';CAT.spiider.lr=.14;CAT.s4led.sh='s4';

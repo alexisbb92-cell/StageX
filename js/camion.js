@@ -11,7 +11,7 @@ export function flights(O,CAT,watts,info={}){const L=[],G={};let man=0;
   /* q objets répartis par caisses de m ; le dernier flight prend le reste */
   const lot=(q,m,n,f,a,b,h,ku,s,x)=>{for(let r=q;r>0;r-=m){const k=Math.min(r,m);add(`${k} × ${n}`,f,a,b,h,k*ku+tare(a,b,h),s,x)}};
   for(const o of O){const c=CAT[o.k];if(!c||o.auto||c.t==='batten'||c.f==='person'||o.prm?.plan)continue;const p=o.prm||{};let m=o.k.startsWith('x_')?c.kg||0:mass(o).kg;if(!m)man++;
-    const e=G[o.k]??={c,q:0,len:0,kg:0,aire:0,vol:0,el:0,bas:0};e.q++;e.len+=p.len||0;e.kg+=m;e.el+=p.n||1;const w=p.w||c.w||.4,h=p.h||c.h||.4,d=p.d||c.d||.4;e.aire+=c.pn?(p.cols||1)*(p.rows||1):c.f==='riser'||c.f==='eau'?w*d:w*h;e.vol+=w*h*d;if(c.vert)e.bas++}
+    const e=G[o.k]??={c,q:0,len:0,kg:0,aire:0,vol:0,el:0,bas:0};e.q++;e.len+=p.len||0;e.kg+=m;e.el+=p.n||1;const w=p.w||c.w||.4,h=p.h||c.h||.4,d=p.d||c.d||.4;e.aire+=c.pn?(p.cols||1)*(p.rows||1):c.f==='riser'||c.f==='eau'?w*d:w*h;e.vol+=w*h*d;/* décor construit : châssis démontés, pas le volume plein */e.dem=(e.dem||0)+Math.min(w*h*d*.45,2*(w+d)*h*.06+w*d*.04);if(c.vert)e.bas++}
   let lum=0,mov=0,son=0,gra=0,mot=0,led=0,bas=0,sfx=0;
   for(const k in G){const e=G[k],{c,q}=e,w=c.w||.4,h=c.h||.4,d=c.d||.4,nm=c.n.replace(/, générique|\s*\(.*\)/g,''),ku=e.kg/q;
     if(c.t==='light'){lum+=q;if(c.pan)mov+=q;if(c.trad||c.tubes)gra+=q;const kk=ku||Math.max(2,w*h*d*220);
@@ -28,6 +28,7 @@ export function flights(O,CAT,watts,info={}){const L=[],G={};let man=0;
     else if(c.f==='riser'){const n=Math.ceil(e.aire/2);lot(n,8,'praticables 2 × 1 m',8,2.05,1.1,.35+.12*Math.min(8,n)+.3,34,1,{sol:1});add('Pieds et garde-corps de praticables',8,1.2,.8,.9,n*9+40,2)}
     else if(c.f==='eau')add('Bassin démonté et bâche',8,2.4,.8,1,e.aire*14+60,1);
     else if(c.f==='drape')lot(Math.ceil(e.aire/60),1,'malle de rideaux',8,1.2,.8,.85,90,2);
+    else if(c.f==='gen')lot(Math.max(1,Math.ceil(e.dem/.8)),1,nm+', démonté',8,1.2,.8,1,90,2);
     else if(c.t==='decor'){if(c.f==='flat'||c.f==='cyclo'||c.f==='star'||c.f==='disc')lot(Math.ceil(e.aire/(c.f==='cyclo'?80:18)),1,nm+(c.f==='cyclo'?', plié':', démonté'),8,c.f==='cyclo'?1.2:2.4,.8,c.f==='cyclo'?.8:1.6,120,1);else lot(Math.max(1,Math.ceil(e.vol*.45/.8)),1,nm+', démonté',8,1.2,.8,1,Math.min(180,(e.kg||60)),2)}
     else lot(q,2,nm,c.dep==='son'?4:c.dep==='vid'?5:c.dep==='lum'?3:1,1.2,.6,.8,c.kg||15,2)}
   const cs=(n,t,f,a,b,h,kg,s=2,x)=>{for(let i=0;i<n;i++)add(t+(n>1?` ${i+1}`:''),f,a,b,h,kg,s,x)},N=Math.ceil;if(!L.length)return{L,man};

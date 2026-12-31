@@ -1,7 +1,7 @@
 // Matières réelles, libres de droits (Poly Haven et ambientCG, licence CC0) : teinte neutre, couleur donnée par chaque salle.
 import * as T from 'three';
 import {BRUIT} from './physique.js';
-const MEAN={platre:.86,beton:.8,bois:.8,parquet:.78,scene:.72,moquette:.72,tissu:.84,pelouse:.8,sol:.8},cache=new Map();let onLoad=()=>{};
+const MEAN={platre:.86,beton:.8,bois:.8,parquet:.78,scene:.72,moquette:.72,tissu:.84,pelouse:.8,sol:.8,brique:.524,pierre:.566,tuile:.639,roche:.547,feuilles:.454,terre:.751,sable:.711,pave:.676,tole:.855,larme:.627,rouille:.614,planches:.631,lambris:.656,chaume:.641,granit:.814,ecorce:.52,marbre:.867,marbren:.426,metal:.872},cache=new Map();let onLoad=()=>{};
 /* Sur téléphone, 512 points suffisent et prennent deux fois moins de mémoire */
 const TEL=matchMedia('(pointer:coarse)').matches,reduit=im=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(im.height*512/im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
 export const texReady=f=>onLoad=f;

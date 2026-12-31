@@ -1,1 +1,1 @@
-export const VER='2026.12.31.7';
+export const VER='2026.12.31.8';

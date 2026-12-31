@@ -5,6 +5,7 @@ import {person,WHO} from './gens.js';
 export const whoOf=o=>o.prm.who||WHO[[...o.id].reduce((a,c)=>a+c.charCodeAt(0),0)%WHO.length][0];
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CAT} from './data.js';
+import {fabrique} from './decorgen.js';
 import {luminaire,elementLA,bumper,enceinte,palan,cables,poser,MD,dosLed,machine,praticable,crash} from './modeles.js';
 import {drawVis} from './visuals.js';
 import {elements} from './acoustics.js';
@@ -47,6 +48,8 @@ export const HAZE={t:{value:0},k:{value:.5}};
 /* Réglages d'un faisceau ; le dessin se fait en un seul lot, dans lots.js */
 const beamMat=()=>({uniforms:{col:{value:new T.Color()},I:{value:1},gobo:{value:0},gn:{value:6},rot:{value:0},len:{value:10},r0:{value:.07},r1:{value:1}}});
 /* Ampoules de décor : deux circuits alternés, au rythme du show */
+/* Emplacement affiché pendant le chargement d'un modèle */
+const ATT=new T.MeshBasicMaterial({color:'#6ab8ff',transparent:true,opacity:.3});
 const BULBG=new T.SphereGeometry(.042,10,8),BULB=[0,1].map(()=>new T.MeshBasicMaterial({color:'#ffd9a0',toneMapped:false}));
 export function bulbs(b,on,lv=1){const k=Math.floor(b)%2;BULB.forEach((m,i)=>m.color.set('#ffdca6').multiplyScalar((on?(i===k?1.5:.28):.9)*lv+.04))}
 let ledTex;export const ledCanvas=document.createElement('canvas');/* Deux fois plus fin sur ordinateur, pour la lisibilité des lettres */const LK2=matchMedia('(pointer:coarse)').matches?1.25:2;ledCanvas.width=512*LK2;ledCanvas.height=288*LK2;
@@ -93,6 +96,7 @@ export function buildItem(o,venue,imports){
     else if(c.fx==='confetti'){const r=c.w>.3?.16:.05,l=c.h*(c.w>.3?.62:.92);if(c.w>.3)g.add(box(c.w,c.h*.42,c.d,MT.blk,0,c.h*.21,0),box(c.w+.02,.03,c.d+.02,MT.alu,0,c.h*.42,0));else g.add(box(.3,.03,.3,MT.steel,0,.015,0));const p=new T.Group();p.position.y=c.w>.3?c.h*.42:.05;p.rotation.x=ti;p.add(cyl(r,l,c.w>.3?MT.steel:MT.alu,0,l/2,0));g.add(p)}
     else if(c.fx==='fog'){g.add(box(c.w,c.h*.8,c.d,MT.blk,0,c.h*.45,0),cyl(.035,.06,MT.steel,0,c.h*.5,c.d/2+.02,'z'),box(c.w*.8,.02,.03,MT.alu,0,c.h*.95,0))}
     else{g.add(box(c.w,c.h*.86,c.d,c.fx==='spark'?MT.spk:MT.blk,0,c.h*.43,0),box(c.w*.96,.02,c.d*.96,MT.steel,0,c.h*.87,0));const p=new T.Group();p.position.y=c.h*.88;p.rotation.x=ti;p.add(cyl(c.w*.16,c.h*.16,MT.alu,0,c.h*.06,0));g.add(p);const l=new T.Mesh(new T.PlaneGeometry(.05,.02),hot);l.position.set(0,c.h*.55,c.d/2+.003);g.add(l)}}
+  else if(c.f==='gen'){const g=fabrique(c.g,q);if(g)G.add(g);else{const b=box(Math.min(q.w,q.d,1)*.5,.012,Math.min(q.w,q.d,1)*.5,ATT,0,.02,0);b.castShadow=b.receiveShadow=false;G.add(b)}}
   else{const w=q.w,h=q.h,d=q.d,mt=std({color:q.c||c.c,roughness:.9,side:T.DoubleSide});
     if(c.f==='drape'){wrap(mt,'tissu',q.c||c.c,.55,.55);mt.roughness=.97;def(mt,{VOILE:'.4',LISERE:'.7'});const n=Math.min(700,Math.max(16,Math.round(w*36))),e=new T.PlaneGeometry(w,h,n,3),p=e.attributes.position,am=.075*Math.min(1,d*8);for(let i=0;i<p.count;i++){const x=p.getX(i)+w/2,v=.5-p.getY(i)/h,s=Math.sin(x*13+Math.sin(x*2.3)*1.1);p.setZ(i,(Math.sign(s)*Math.pow(Math.abs(s),.7)+.28*Math.sin(x*29+1.7))*am*(.75+.35*v))}e.computeVertexNormals();const m=new T.Mesh(e,mt);m.position.y=h/2;m.castShadow=m.receiveShadow=true;G.add(m)}
     else if(c.f==='riser'){wrap(mt,'scene','#3a3733',1.6,.5);G.add(box(w-.012,.022,d-.012,mt,0,h-.011,0));poser(praticable(w,h,d),G)}

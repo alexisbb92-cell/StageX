@@ -39,7 +39,8 @@ shutil.copytree(j(me,'icones'),j(out,'icones'))
 json.dump({'name':'Stage X','short_name':'Stage X','lang':'fr','start_url':'./','scope':'./','display':'standalone','background_color':'#000000','theme_color':'#000000','icons':[{'src':f'icones/{s}.png','sizes':f'{s}x{s}','type':'image/png'} for s in(192,512)]+[{'src':'icones/masque.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(j(out,'manifest.webmanifest'),'w'),ensure_ascii=False)
 open(j(out,'autonome.js'),'w').write(open(j(me,'autonome.js')).read().replace('__VERSION__',ver))
 L=sorted(os.path.relpath(j(d,f),out).replace(os.sep,'/') for d,_,fs in os.walk(out) for f in fs)
-open(j(out,'sw.js'),'w').write(open(j(me,'sw.js')).read().replace('__VERSION__',ver).replace('__FILES__',json.dumps(L)))
+ATEL=[f for f in L if f.startswith('dec/') or f.startswith('tex/') and re.sub(r'_n?$','',f[4:-4].replace('_n','')) in set('brique pierre tuile roche feuilles terre sable pave tole larme rouille planches lambris chaume granit ecorce marbre marbren metal'.split())]
+open(j(out,'sw.js'),'w').write(open(j(me,'sw.js')).read().replace('__VERSION__',ver).replace('__FILES__',json.dumps([f for f in L if f not in ATEL])).replace('__DECOR__',hashlib.sha256(b''.join(open(j(out,f),'rb').read() for f in ATEL)).hexdigest()[:12]))
 json.dump({'version':ver,'fichiers':{f:hashlib.sha256(open(j(out,f),'rb').read()).hexdigest() for f in L}},open(j(out,'version.json'),'w'))
 left=[f for f in L if f.endswith(('.html','.js','.css')) and not f.startswith('lib/') and re.search(r'cdnjs|jsdelivr|googleapis|unpkg',open(j(out,f),errors='ignore').read())]
 print(len(L),'fichiers',sum(os.path.getsize(j(out,f)) for f in L)//1024,'Ko ; liens externes restants :',left)

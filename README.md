@@ -7,7 +7,10 @@ Conception technique de spectacles en 3D : lumière, son, vidéo, structures, ef
 
 Le programme Windows marche sans réseau. Quand il est connecté, il cherche les nouvelles versions à l'ouverture, puis toutes les dix minutes, et les installe tout seul (ou les propose si vous êtes en train de travailler). Il n'est pas signé : au premier lancement, Windows peut afficher un avertissement.
 
-## Version 2026.12.31.7, 31 décembre 2026
+## Version 2026.12.31.8, 31 décembre 2026
+
+- **Atelier de décors** (Installer, Décors) : on décrit un décor avec ses mots, il se construit en 3D sur la scène, puis on le retouche en parlant (« Agrandis les arbres de 30 % », « Remplace le sol par du béton noir »). Arbres, rochers, maisons, châteaux, structures métalliques, néons, écrans, mobilier : chaque élément est un vrai volume aux cotes réelles, à déplacer, tourner, redimensionner, recolorer, dupliquer ou grouper. Image de référence, bibliothèque de décors à réutiliser, export et import.
+- L'atelier marche sans réseau avec son interprète intégré. Pour décrire n'importe quel décor librement, on peut y relier Claude avec sa propre clé d'API Anthropic, gardée sur l'appareil.
 
 - **Déplacement libre à la souris** : on attrape l'élément choisi et il suit dans tous les sens, la molette règle la profondeur.
 - **Barrières de concert** autour de la scène et de l'avancée, avec un couloir de sécurité vide.
@@ -34,3 +37,5 @@ Le programme Windows marche sans réseau. Quand il est connecté, il cherche les
 - **Manipulation** : rotation sur les trois axes, échelle des décors, positions en m, cm ou mm, calques, copier-coller, chevauchements et passages libres signalés.
 - **Modèles 3D** : dos des dalles LED, praticables, escaliers et machines à effets redessinés.
 - **Interface** : couleurs, taille du texte, place et largeur du panneau, rubriques au choix.
+
+Modèles et matières de l'atelier de décors : [Poly Haven](https://polyhaven.com) et [ambientCG](https://ambientcg.com), licence CC0, allégés pour l'appli.
