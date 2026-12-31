@@ -183,7 +183,7 @@ func (s *serveur) chercher() {
 	b, err := telecharger(c, a+"version.json?t="+strconv.FormatInt(time.Now().Unix(), 10), 1<<20)
 	var m manifeste
 	if err != nil || json.Unmarshal(b, &m) != nil || !versionOK.MatchString(m.Version) {
-		s.dit("Le site ne répond pas ou ne contient pas Plateau 3D. L’appli garde sa version.")
+		s.dit("Le site ne répond pas ou ne contient pas Stage X. L’appli garde sa version.")
 		return
 	}
 	if !plusRecent(m.Version, s.version) {

@@ -1,7 +1,7 @@
-/* Couche autonome de Plateau 3D : remplace les services de Claude par ceux de l'appareil.
+/* Couche autonome de Stage X : remplace les services de Claude par ceux de l'appareil.
    Projets, versions et salles : IndexedDB. Fichiers : partage du téléphone ou téléchargement. */
 (()=>{
-const EXE=location.hostname==='127.0.0.1',VERSION='2026.12.31.2';
+const EXE=location.hostname==='127.0.0.1',VERSION='2026.12.31.3';
 const open=new Promise((r,j)=>{const q=indexedDB.open('plateau-docs',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
 const tx=async(m,f)=>{const d=await open;return new Promise((r,j)=>{const t=d.transaction('d',m),q=f(t.objectStore('d'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>j(t.error)})};
 const clean=x=>JSON.parse(JSON.stringify(x));
@@ -29,7 +29,7 @@ addEventListener('DOMContentLoaded',()=>{
  /* Trois lignes de plus dans la fenêtre d'export */
  const box=document.getElementById('db');new MutationObserver(()=>{const l=box.querySelector('.ex');if(!l||l.dataset.au)return;l.dataset.au=1;
   const add=(t,d,k,fn)=>{const b=document.createElement('button');b.type='button';for(const[g,s]of[['b',t],['small',d],['i',k]]){const e=document.createElement(g);e.textContent=s;b.append(e)}b.onclick=e=>{e.stopPropagation();fn(b)};l.append(b)};
-  add('Sauvegarder tous mes projets','Un seul fichier, à rouvrir sur un autre appareil','JSON',async()=>{try{await saveFile('Sauvegarde Plateau 3D.json',await backup())}catch{}});
+  add('Sauvegarder tous mes projets','Un seul fichier, à rouvrir sur un autre appareil','JSON',async()=>{try{await saveFile('Sauvegarde Stage X.json',await backup())}catch{}});
   add('Restaurer une sauvegarde','Ajoute les projets sans effacer les vôtres','JSON',()=>f.click());
   add('Rechercher les mises à jour','Version '+VERSION,'',()=>{document.getElementById('dlg').close();maj()})}).observe(box,{childList:true,subtree:true})});
 

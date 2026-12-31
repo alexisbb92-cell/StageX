@@ -89,7 +89,7 @@ export function makeRegie(X){const{esc,opt,fr,CAT,sec,I,uid}=X;let only='';
   function inventaire(){const c=new Map(),p=new Map(),A=(m,k)=>m.set(k,(m.get(k)||0)+1);for(const q of rd('au').in){const f=MT.find(m=>m[0]===q.t)[1];if(q.t!=='lig'||q.m)A(c,q.m?`${q.m} (${f.toLowerCase()})`:f+', modèle à choisir');if(q.st)A(p,ST[q.st]==='Pince'?'Pince micro':ST[q.st]+' de micro')}return[...c,...p].map(([k,n])=>[n,k])}
   const addIn=(n,t,s)=>{const a=rg().au,u=new Set(a.in.map(q=>q.b));let b=1;while(u.has(b))b++;if(a.in.length<128)a.in.push({id:uid(),n,t,p:t==='sta'||t==='dia'?1:0,st:s||0,b:Math.min(b,128)})};
   /* ---------- Feuilles ---------- */
-  const foot=()=>`${[X.S.name,X.lieu()].filter(Boolean).join(', ')}. Plateau 3D, ${X.date()}`,sub=x=>`${[X.S.name,X.lieu(),X.date()].filter(Boolean).join(' | ')}${x?' | '+x:''}`;
+  const foot=()=>`${[X.S.name,X.lieu()].filter(Boolean).join(', ')}. Stage X, ${X.date()}`,sub=x=>`${[X.S.name,X.lieu(),X.date()].filter(Boolean).join(' | ')}${x?' | '+x:''}`;
   const pdf=async(n,o)=>{X.hint('Préparation du PDF…');try{const J=await X.pdflib();await X.give(X.fn(n)+'.pdf',tablePDF(J,{foot:foot(),...(Array.isArray(o)?{feuilles:o}:o)}),'application/pdf');X.hint('PDF prêt.')}catch(e){X.hint(X.dlErr(e))}},csv=async(n,c,r)=>{try{await X.give(X.fn(n)+'.csv',csvOf(c,r),'text/csv')}catch(e){X.hint(X.dlErr(e))}};
   const dmxRows=E=>E.L.map(r=>[r.f,r.o.name,nm(r.o.k),r.n||'?',r.a?r.a[0]:'',r.a?String(r.a[1]).padStart(3,'0'):'',r.a&&r.n?String(r.a[1]+r.n-1).padStart(3,'0'):'',r.n?r.e||'':'canaux à renseigner']);
   const grp=(L,key,row)=>{let l='';const R=[];L.forEach((x,i)=>{const g=key(x);if(g!==l)R.push({t:l=g});R.push(row[i])});return R};

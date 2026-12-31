@@ -1,4 +1,4 @@
-// Chaîne de rendu de Plateau 3D : ombres de contact, lumière rebondie, reflets de sol, halo optique et affinage progressif à l'arrêt.
+// Chaîne de rendu de Stage X : ombres de contact, lumière rebondie, reflets de sol, halo optique et affinage progressif à l'arrêt.
 import * as T from 'three';
 import {BRUIT} from './physique.js';
 import {VOL,VL} from './lots.js';
