@@ -20,12 +20,13 @@
  <div id="walkpad" hidden><button data-w="f">Avancer</button><button data-w="b">Reculer</button><button data-w="x">Quitter</button></div>
  <aside id="right"><div class="body" id="rb"></div></aside>
  <div id="load"><b>Ouverture de la salle</b><span>Chargement du moteur 3D…</span></div></section>
+<aside id="pro" aria-label="Outils" hidden></aside>
 <section id="bottom"><nav class="tabs" id="bt" role="tablist"></nav><div class="body" id="bb"></div></section>
 </main>
 <footer id="stat"></footer>
 <nav id="mob" aria-label="Étapes de travail"></nav>
 <dialog id="dlg"><div class="dh"><h2 id="dt"></h2><button id="dx">Fermer</button></div><div id="db"></div></dialog>
-<input type="file" id="fImp" accept=".dxf,.pdf,.glb,.gltf,.obj,.fbx,.png,.jpg,.jpeg" hidden><input type="file" id="fSnd" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.aif,.aiff" hidden><input type="file" id="fVid" accept="video/*" hidden><input type="file" id="fJson" accept=".json" hidden>
+<input type="file" id="fImp" accept=".mvr,.dxf,.pdf,.glb,.gltf,.obj,.fbx,.png,.jpg,.jpeg" hidden><input type="file" id="fSnd" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.aif,.aiff" hidden><input type="file" id="fVid" accept="video/*" hidden><input type="file" id="fJson" accept=".json" hidden>
 <script type="module" src="js/app.js"></script>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&!window.__ok)l.innerHTML='<b>La vue 3D n’a pas pu démarrer</b><span>Rechargez la page. Si le problème persiste, essayez un navigateur récent avec WebGL activé.</span>'})</script>
 </body></html>

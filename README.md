@@ -7,6 +7,21 @@ Conception technique de spectacles en 3D : lumière, son, vidéo, structures, ef
 
 Le programme Windows marche sans réseau. Quand il est connecté, il cherche les nouvelles versions à l'ouverture, puis toutes les dix minutes, et les installe tout seul (ou les propose si vous êtes en train de travailler). Il n'est pas signé : au premier lancement, Windows peut afficher un avertissement.
 
+## Version 2027.01.01.1, 1er janvier 2027
+
+- **Panneau Outils** (premier bouton à côté de la 3D), six onglets :
+  - **Placer** : répéter un élément en ligne, en grille, en cercle ou sur un pont avec aperçu, aligner au centimètre, répartir à intervalles égaux, centrer sur l'axe de scène.
+  - **Choisir** : sélection par rectangle (Maj + glisser), par référence, famille ou pont, sélections gardées.
+  - **Coter** : cotes accrochées aux bouts des ponts et aux angles, notes épinglées dans la 3D.
+  - **Lux** : carte d'éclairement au sol ou à hauteur de visage, face et contre de chaque artiste. Calcul théorique en blanc, sans les ombres.
+  - **Vues** : points de vue gardés et planche PDF pour présenter le projet.
+  - **Blocs** : un ensemble (pont équipé, kit, décor) se garde et se réutilise dans tous les projets, avec export et import.
+- **Tableau du matériel** : chercher, trier, corriger noms et positions, renuméroter, verrouiller, export CSV. Quantités par référence avec secours, liste PDF pour le loueur.
+- **Conduite avec bouton GO** : état suivant et précédent, consigne par état, conduite PDF pour la régie.
+- **Import MVR** : projecteurs, positions, rotations et adresses depuis un autre logiciel.
+- **Raccourcis clavier au choix**, avec détection des doublons.
+- Dossier réorganisé, barre d'outils du téléphone et alertes corrigées.
+
 ## Version 2026.12.31.12, 31 décembre 2026
 
 - **Tout suit la forme de la scène** : dans les salles au bord arrondi (Grande Seine, auditorium de la Seine Musicale, Sartrouville, Athénée), les barrières longent la courbe, et les subs, front fills, effets et rampes posés au bord s'alignent et se tournent avec elle.

@@ -34,8 +34,10 @@ export function sousPont(o,objs){const f=axe(o),L=o.prm.len||0;return objs.filte
 /* Charges portées par un pont, avec tout ce qui y est accroché */
 export function masseSur(o,objs){const f=axe(o),tot=k=>mass(k).kg+objs.filter(q=>q.parent===k.id&&CAT[q.k].t!=='motor').reduce((a,q)=>a+tot(q),0);return objs.filter(k=>k.parent===o.id&&CAT[k.k].t!=='motor').map(k=>({x:f(k.p)[0],P:tot(k)}))}
 export const power=(c,o)=>c.pn?(c.Wp||0)*o.prm.cols*o.prm.rows:c.W||0;
+/* « 1 masse(s) » s'accorde avec le nombre qui précède */
+const accord=m=>{if(!m.includes('(s)'))return m;const n=+(/(\d+)(?=\D*\(s\))/.exec(m)?.[1]??2);return m.replace(/\(s\)/g,n>1?'s':'')};
 export function analyse(objs,venue){
-  const by=Object.fromEntries(objs.map(o=>[o.id,o])),R={},F={},al=[],add=(l,m,id)=>al.push({l,m,id});const kids=id=>objs.filter(o=>o.parent===id);
+  const by=Object.fromEntries(objs.map(o=>[o.id,o])),R={},F={},al=[],add=(l,m,id)=>al.push({l,m:accord(m),id});const kids=id=>objs.filter(o=>o.parent===id);
   let tot=0,watts=0;const pnl={},noW=[],nd=[],chk=(o,r,c,sp,lds,lo,hi,i)=>{const q=portee(c,sp,lds,lo,hi),{P,T,st,tx}=q;r.spans.push(q);if(st!=='ok')add(st,`${o.name}, travée ${sp.toFixed(1)} m : ${tx} (${P.toFixed(0)} kg${T?`, table ${T[1]} kg au centre ou ${(T[0]*sp).toFixed(0)} kg répartis`:''}).`,o.id)};const ven=[];
   const total=o=>{let m=mass(o),kg=m.kg,miss=m.miss.map(x=>x+' : '+o.name);for(const k of kids(o.id))if(CAT[k.k].t!=='motor'){const t=total(k);kg+=t.kg;miss.push(...t.miss)}return{kg,miss}};
   for(const o of objs){const c=CAT[o.k],m=mass(o);tot+=m.kg;watts+=power(c,o);
