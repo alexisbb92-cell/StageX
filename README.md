@@ -7,6 +7,13 @@ Conception technique de spectacles en 3D : lumière, son, vidéo, structures, ef
 
 Le programme Windows marche sans réseau. Quand il est connecté, il cherche les nouvelles versions à l'ouverture, puis toutes les dix minutes, et les installe tout seul (ou les propose si vous êtes en train de travailler). Il n'est pas signé : au premier lancement, Windows peut afficher un avertissement.
 
+## Version 2027.01.02.2, 2 janvier 2027
+
+- **Show à l'américaine adapté à la scène** : il tient compte de la position, de la direction et de la taille de la scène. Au centre en 360°, écran LED cylindrique, bord de scène LED, ponts, son, lasers, effets et totems sont répartis sur les quatre côtés, et le nom de l'artiste se lit de partout.
+- Quand on déplace la scène, un show non modifié se refait tout seul pour la nouvelle position. Annuler revient en arrière.
+- Les projecteurs d'une scène centrale jouent le même tableau de chaque côté, calé sur la musique.
+- Les flammes automatiques restent à plus de 3 m des artistes.
+
 ## Version 2027.01.02.1, 2 janvier 2027
 
 - **Placer la scène où vous voulez** dans les stades et arénas (Stade de France, Parc des Princes, Accor Arena, Plenitude Arena, courts Chatrier et Lenglen) : Installer, Scène. On la glisse sur le plan ou on touche le terrain dans la 3D, on la tourne, on règle sa taille. Le matériel et les barrières suivent.

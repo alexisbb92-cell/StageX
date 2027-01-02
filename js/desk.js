@@ -1,7 +1,8 @@
 // Pupitre lumière : groupes, effets calés sur le temps musical, palettes. Calcul pur, sans affichage.
 const TAU=Math.PI*2,fr=v=>v-Math.floor(v),cl=(v,a,b)=>Math.min(b,Math.max(a,v)),hash=(a,b=0)=>fr(Math.sin(a*127.1+b*311.7+13.7)*43758.5453);
 export const ZONES=[['contre','Contre'],['mil','Milieu'],['face','Face'],['lat','Latéraux'],['sol','Sol'],['salle','Salle']];
-export const zoneOf=(o,m)=>o.parent==='venue'||o.p[2]>m.frameZ+.4?'salle':o.prm.floor?'sol':Math.abs(o.p[0])>m.frameW/2+.2?'lat':(o.p[2]-m.backZ)/(m.frameZ-m.backZ)>.7?'face':(o.p[2]-m.backZ)/(m.frameZ-m.backZ)>.4?'mil':'contre';
+import {vuCote} from './pose.js';
+export const zoneOf=(o,m)=>{if(o.prm.sec!=null){const q={...o.prm};delete q.sec;o={...o,p:vuCote(o,m),prm:q}}return o.parent==='venue'||o.p[2]>m.frameZ+.4?'salle':o.prm.floor?'sol':Math.abs(o.p[0])>m.frameW/2+.2?'lat':(o.p[2]-m.backZ)/(m.frameZ-m.backZ)>.7?'face':(o.p[2]-m.backZ)/(m.frameZ-m.backZ)>.4?'mil':'contre'};
 /* Groupes : zones de la scène, familles, puis groupes créés à la main */
 export function groups(ls,CAT,m,own=[]){const g=[['tous','Tous',ls]],add=(k,n,f)=>{const l=ls.filter(f);if(l.length)g.push([k,n,l])};
   for(const[k,n]of ZONES)add(k,n,o=>zoneOf(o,m)===k);
@@ -24,7 +25,7 @@ const lum=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]},
 export const mix=(a,b,t)=>{const x=lum(a),y=lum(b);return hex(x.map((v,i)=>Math.sqrt(v*v+(y[i]*y[i]-v*v)*t)))};
 const hue=h=>{const f=n=>{const k=(n+h*6)%6;return 255*(1-Math.max(0,Math.min(k,4-k,1)))};return hex([f(5),f(3),f(1)])};
 /* Prépare, pour chaque projecteur, la couche retenue par famille d'effet et son rang */
-export function compile(fx,gs){const M=new Map();for(const[k,,l]of gs){const f=fx?.[k];if(!f)continue;const s=[...l].sort((a,b)=>a.p[0]-b.p[0]||a.p[2]-b.p[2]);s.forEach((o,i)=>{const e=M.get(o.id)||{};for(const q in f)if(f[q]?.t)e[q]={f:f[q],i,n:s.length};M.set(o.id,e)})}return M}
+export function compile(fx,gs,vue=o=>o.p){const M=new Map();for(const[k,,l]of gs){const f=fx?.[k];if(!f)continue;/* scène centrale : chaque côté joue l'effet complet, en même temps que les autres */const C=new Map();for(const o of l){const c=o.prm.sec??-1;(C.get(c)||C.set(c,[]).get(c)).push([o,vue(o)])}for(const s of C.values()){s.sort((a,b)=>a[1][0]-b[1][0]||a[1][2]-b[1][2]);s.forEach(([o],i)=>{const e=M.get(o.id)||{};for(const q in f)if(f[q]?.t)e[q]={f:f[q],i,n:s.length};M.set(o.id,e)})}}return M}
 function step(f,i,n,B){const b=Math.max(1,f.b||1),N=Math.max(1,Math.ceil(n/b)),j=Math.floor(i/b);let u=N>1?j/N:0;const c=N>1?Math.abs(2*j/(N-1)-1):0;let bt=B/f.r;
   if(f.d==='ar')u=(N-1-j)/N;else if(f.d==='ce')u=c*(1-1/N);else if(f.d==='bo')u=(1-c)*(1-1/N);else if(f.d==='ha')u=hash(j,3);else if(f.d==='al'){const q=fr(bt/2)*2;bt=Math.floor(bt/2)*2+(q<1?q:2-q)}
   return{j,N,u,x:bt-(f.sp||0)*u}}

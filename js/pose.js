@@ -40,3 +40,7 @@ export function axeZ(w,off,s,loop){if(!w.pose)return w.cz+s*(w.b+off);const P=lo
 /* Positions prêtes, adaptées aux cotes de la salle */
 export function modeles(v){const d=poseDef(v),w=v.m.bowl,c=Math.min(w.a*.75,d.w,28),zc=w.wall!=null?(Math.max(w.cz-w.b,w.wall)+w.cz+w.b)/2:w.cz;c;const q=Math.round(c/2)*2;
   return[['fond','D’origine',d],['c360','Au centre, 360°',{...d,x:0,z:zc,r:0,tour:1,w:q,p:q}],['rond','Ronde, 360°',{...d,x:0,z:zc,r:0,tour:1,rond:1,w:q,p:q}],['cote','Côté long',{...d,w:Math.min(d.w,w.b*1.1),x:r2(-(w.a-d.p/2-1)),z:zc,r:90}],['bout','Bout opposé',{...d,z:r2(w.cz+w.b-d.p/2+(d.z-d.p/2-(w.cz-w.b))*-1),r:180}]]}
+
+/* Scène centrale : place d'un élément vue depuis le côté qu'il sert (o.prm.sec, en degrés), ramenée au repère d'une scène frontale */
+export function vuCote(o,m){const k=o.prm?.sec;if(k==null)return o.p;const a=k*rad,C=Math.cos(a),S=Math.sin(a),x=o.p[0],z=o.p[2]-m.backZ/2;return[x*C-z*S,o.p[1],x*S+z*C-(Math.abs(S)>.7?m.stageW:-m.backZ)/2]}
+export function duCote(k,m,x,z){const a=(k||0)*rad,C=Math.cos(a),S=Math.sin(a),e=(Math.abs(S)>.7?m.stageW:-m.backZ)/2;return[x*C+(z+e)*S,m.backZ/2-x*S+(z+e)*C]}
