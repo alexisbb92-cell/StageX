@@ -79,7 +79,7 @@ export function americain({V,mk,hangAt,evenU,motTop,base}){
   const N=V.seats.length,nt=xl?(N>14000?16:12):N>1000?8:N>450?6:4,hx=xl?(air?16:Math.min(14,Hs-V.fy-1.6)):N>1000?8:6.5,PT=places(V,nt,F,xl?Math.min(62,m.hallBack-3):m.hallBack-1.5,EV),tk=xl?'tour52':big?'tour40':'tower';
   totems({A,nm,r2,air,xl,N,tk,hx,PT});
   /* Barrières : autour de la scène et de l'avancée, et autour de chaque totem */
-  g.push(...autour(mk,V,uid,g));PT.forEach((p,i)=>g.push(...anneau(mk,V,p.x,p.y,p.z,1.25,1.25,'totem '+(i+1),'')));
+  g.push(...autour(mk,V,uid,g));PT.forEach((p,i)=>g.push(...anneau(mk,V,p.x,p.y,p.z,V.v.m.bowl?1.5:1.25,V.v.m.bowl?1.5:1.25,'totem '+(i+1),uid())));
   /* Équipe sur scène */
   const P=(w,l,x,y,z)=>A('artiste',[x,y,z],{who:w},{name:nm(l).replace(/ 1$/,'')});P('chanteuse','Chanteuse',0,0,F-(big?2.2:1.6));
   const wa=Math.min(W,34),dz=F-(big?3.6:2.7);for(const u of big?[-.24,-.12,.12,.24]:[-.15,.15])P('danseuse','Danseuse',u*wa,0,dz-(Math.abs(u)>.2?0:.8));P('guitariste','Guitariste',-wa*.34,0,dz-.9);P('musicien','Musicien',wa*.34,0,dz-.9);if(big)two(s=>P('danseuse','Danseuse',s*pw*.32,ph,pz+.35));

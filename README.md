@@ -7,6 +7,17 @@ Conception technique de spectacles en 3D : lumière, son, vidéo, structures, ef
 
 Le programme Windows marche sans réseau. Quand il est connecté, il cherche les nouvelles versions à l'ouverture, puis toutes les dix minutes, et les installe tout seul (ou les propose si vous êtes en train de travailler). Il n'est pas signé : au premier lancement, Windows peut afficher un avertissement.
 
+## Version 2027.01.02.3, 2 janvier 2027
+
+- **Nouvelle étape « Implantation »**, dans les douze salles : Scène, Crash barrières, Parterre de chaises, Zones public, Équipements techniques, Sécurité et circulations, Analyse des collisions, Capacités et statistiques.
+- **Nouvelle implantation** : on part d'un parterre vide, et l'appli demande « Souhaitez-vous installer des crash barrières dans cette salle ? ».
+- **Scène** : dans les stades et arénas, on la glisse, tourne et agrandit dans la 3D, et on règle sa hauteur. Partout : scènes mobiles carrées ou rondes, avancées, extensions et B-stage.
+- **Crash barrières dessinées au sol** : lignes, angles, arcs, courbes, main levée, rectangles, cercles, formes fermées, passages. Le tracé devient des barrières 3D (concert, Vauban ou clôture), avec sections, raccords et longueur comptés.
+- **Parterres de chaises** : zone dessinée puis remplie sans dépasser, ou bloc par nombre de rangées. Rangées droites, quinconce, arc, allées, cinq modèles, chaises modifiables une par une, places pour fauteuils roulants.
+- **Moteur de collision commun à tous les objets**, en trois dimensions, avec cinq priorités (sécurité des personnes, architecture, technique, organisation, confort), contacts autorisés et correction proposée. Un placement interdit est décalé ou refusé ; la conception libre reporte le contrôle à la fin.
+- **Capacités et surfaces en direct**, configurations gardées, dossier PDF, liste loueur, plan des places et plan d'implantation.
+- Jauges et règles sont des repères : à valider avec la salle et la commission de sécurité.
+
 ## Version 2027.01.02.2, 2 janvier 2027
 
 - **Show à l'américaine adapté à la scène** : il tient compte de la position, de la direction et de la taille de la scène. Au centre en 360°, écran LED cylindrique, bord de scène LED, ponts, son, lasers, effets et totems sont répartis sur les quatre côtés, et le nom de l'artiste se lit de partout.

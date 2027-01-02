@@ -6,7 +6,7 @@ export const whoOf=o=>o.prm.who||WHO[[...o.id].reduce((a,c)=>a+c.charCodeAt(0),0
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CAT} from './data.js';
 import {fabrique} from './decorgen.js';
-import {luminaire,elementLA,bumper,enceinte,palan,cables,poser,MD,dosLed,machine,praticable,crash} from './modeles.js';
+import {luminaire,elementLA,bumper,enceinte,palan,cables,poser,MD,dosLed,machine,praticable,crash,vauban,heras,rondin} from './modeles.js';
 import {drawVis} from './visuals.js';
 import {elements} from './acoustics.js';
 const rad=Math.PI/180,std=o=>new T.MeshStandardMaterial({roughness:.6,...o});
@@ -107,8 +107,10 @@ export function buildItem(o,venue,imports){
   else if(c.f==='gen'){const g=fabrique(c.g,q);if(g)G.add(g);else{const b=box(Math.min(q.w,q.d,1)*.5,.012,Math.min(q.w,q.d,1)*.5,ATT,0,.02,0);b.castShadow=b.receiveShadow=false;G.add(b)}}
   else{const w=q.w,h=q.h,d=q.d,mt=std({color:q.c||c.c,roughness:.9,side:T.DoubleSide});
     if(c.f==='drape'){wrap(mt,'tissu',q.c||c.c,.55,.55);mt.roughness=.97;def(mt,{VOILE:'.4',LISERE:'.7'});const n=Math.min(700,Math.max(16,Math.round(w*36))),e=new T.PlaneGeometry(w,h,n,3),p=e.attributes.position,am=.075*Math.min(1,d*8);for(let i=0;i<p.count;i++){const x=p.getX(i)+w/2,v=.5-p.getY(i)/h,s=Math.sin(x*13+Math.sin(x*2.3)*1.1);p.setZ(i,(Math.sign(s)*Math.pow(Math.abs(s),.7)+.28*Math.sin(x*29+1.7))*am*(.75+.35*v))}e.computeVertexNormals();const m=new T.Mesh(e,mt);m.position.y=h/2;m.castShadow=m.receiveShadow=true;G.add(m)}
+    else if(c.f==='riser'&&c.rond){wrap(mt,'scene','#3a3733',1.6,.5);const t=new T.Mesh(new T.CylinderGeometry(w/2-.006,w/2-.006,.022,64),mt);t.position.y=h-.011;t.castShadow=t.receiveShadow=true;G.add(t);poser(rondin(w,h),G)}
     else if(c.f==='riser'){wrap(mt,'scene','#3a3733',1.6,.5);G.add(box(w-.012,.022,d-.012,mt,0,h-.011,0));poser(praticable(w,h,d),G)}
     else if(c.f==='crash')poser(crash(w,h),G);
+    else if(c.f==='barr')poser(c.br==='heras'?heras(w,h):vauban(w,h),G);
     else if(c.f==='stairs'){const n=Math.max(2,Math.round(h/.2));const pr=d/n,ht=h/n;for(let i=0;i<n;i++)G.add(box(w-.08,.035,pr+.02,mt,0,ht*(i+1)-.0175,d/2-pr*(i+.5)),box(w-.1,Math.max(.01,ht-.035),.012,mt,0,ht*(i+.5)-.017,d/2-pr*i-.02),box(w-.08,.006,.03,MT.alu,0,ht*(i+1)+.001,d/2-pr*i-.012));const L=Math.hypot(d,h),an=Math.atan2(h,d);for(const s of[-1,1]){const b=box(.04,.16,L,MT.steel,s*(w/2-.02),h/2-.04,0);b.rotation.x=an;G.add(b);if(h>=.6){const r=cyl(.019,L,MT.alu,s*(w/2-.02),h/2+.92,0,'z');r.rotation.x+=an;G.add(r);for(const k of[-.46,0,.46])G.add(cyl(.019,.95,MT.alu,s*(w/2-.02),h/2-k*h+.46,k*d))}}G.add(box(w-.1,.05,.05,MT.steel,0,h-.08,-d/2+.03));for(const s of[-1,1])G.add(box(.05,Math.max(.02,h-.05),.05,MT.steel,s*(w/2-.05),(h-.05)/2,-d/2+.03))}
     else if(c.f==='led'){const d=c.pn?c.d:q.d,n=c.pn?q.cols:1,rw=c.pn?q.rows:1,pw=w0(o)/n,ph=h/rw,cu=c.pn?(q.cur||0)*rad:0,gp=c.pn?.006:.03,P=[],UV=[],PX=[],I=[],N=[],mp=q.rd?null:LEDMAP,rep=q.rd?repDe(o):1;let x=0,z=0;const cs=q.rd?arcPos(o):[];if(!q.rd)for(let i=0;i<n;i++){const a=(i-(n-1)/2)*cu;cs.push([x+Math.cos(a)*pw/2,z+Math.sin(a)*pw/2,a]);x+=Math.cos(a)*pw;z+=Math.sin(a)*pw}
       const xm=x/2,zs=cs.map(v=>v[1]),z0=q.rd?0:cu>0?Math.min(...zs):cu<0?Math.max(...zs):0;
