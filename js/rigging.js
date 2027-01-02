@@ -46,6 +46,7 @@ export function analyse(objs,venue){
       if(!lim)add('warn',o.name+' : CMU de la porteuse indisponible.',o.id);else if(t.kg>lim)add('err',`${o.name} : ${t.kg.toFixed(0)} kg pour une CMU documentée de ${lim} kg.`,o.id);
       if(t.miss.length)add('warn',`${o.name} : total incomplet, ${t.miss.length} masse(s) manquante(s).`,o.id)}
     if(c.pn){const hung=o.prm.pose==='susp'||mot.length||o.parent,mx=hung?c.hangM:c.stackM;if(Math.abs(o.r[0]||0)>45);else if(o.prm.por&&o.prm.rows>(mx||0))(pnl.por??=[]).push([o,'']);else if(!mx)(pnl.max??=[]).push([o,`${o.name} : nombre maximal de dalles ${hung?'suspendues':'empilées'} non documenté pour ${c.n}.`]);else if(o.prm.rows>mx)add('err',`${o.name} : ${o.prm.rows} dalles ${hung?'suspendues':'empilées'} en hauteur, ${mx} au maximum selon le fabricant.`,o.id);if(!mot.length&&!o.parent&&o.p[1]>.6)(pnl.air??=[]).push([o,`${o.name} : écran en l’air sans suspension définie.`])}
+    if(c.pn&&o.prm.cur&&!(c.cur&&o.prm.cur>=c.cur[0]-.01&&o.prm.cur<=c.cur[1]+.01))add('warn',`${o.name} : ${Math.abs(o.prm.cur).toFixed(1).replace('.',',')}° entre deux dalles, ${c.cur?`hors de la plage ${c.cur[0]} à ${c.cur[1]}° connue pour ${c.n}`:`courbure non documentée pour ${c.n}`}. À valider avec le loueur.`,o.id);
     if(c.t==='light'&&!c.W)noW.push(o);
     if(c.node&&!mot.length)nd.push(o);else if(c.t==='truss'&&!c.vert||c.t==='array'||c.pn&&mot.length){
       const t=total(o),L=o.prm.len||0,r={kg:t.kg,miss:t.miss,own:m.kg,motors:[]};R[o.id]=r;

@@ -32,12 +32,12 @@ export function buildVenue(v,cfg,clip){
   const hw=m.frameZ?Math.min(m.stageW/2,m.frameW/2+(it?1:.8)):m.stageW/2;
   let grid=null;if(m.grid===2){grid=buildGrid(m,wrap(mat({roughness:.5}),'parquet','#dcb27a',3,.4));grid.mesh.receiveShadow=true;g('Éléments de scène').add(grid.under,grid.mesh);solids.push(grid.mesh)}
   if(m.grid===1){grid=buildGrid(m,wrap(mat({roughness:.62}),'scene','#46392e',2.6,.7));grid.mesh.receiveShadow=true;g('Plateau').add(grid.mesh);solids.push(grid.mesh)}
-  else{const s=new T.Shape();s.moveTo(-m.stageW/2,-m.backZ);s.lineTo(m.stageW/2,-m.backZ);s.lineTo(m.stageW/2,-m.frameZ||.01);s.lineTo(hw,-m.frameZ||.01);for(let i=0;i<=24;i++){const x=hw-2*hw*i/24;s.lineTo(x,-Math.max(m.frameZ||-9,nose(x)))}s.lineTo(-hw,-m.frameZ||.01);s.lineTo(-m.stageW/2,-m.frameZ||.01);
-   const e=new T.ExtrudeGeometry(s,{depth:Math.max(.06,m.lift),bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,-Math.max(.06,m.lift),0);
+  else{const s=new T.Shape();s.moveTo(-m.stageW/2,-m.backZ);s.lineTo(m.stageW/2,-m.backZ);s.lineTo(m.stageW/2,-m.frameZ||.01);s.lineTo(hw,-m.frameZ||.01);for(let i=0;i<=24;i++){const x=hw-2*hw*i/24;s.lineTo(x,-Math.max(m.frameZ||-9,nose(x)))}s.lineTo(-hw,-m.frameZ||.01);s.lineTo(-m.stageW/2,-m.frameZ||.01);if(m.rond){s.curves=[];s.absarc(0,m.apronR,m.apronR,0,Math.PI*2)}
+   const e=new T.ExtrudeGeometry(s,{depth:Math.max(.06,m.lift),bevelEnabled:false,curveSegments:m.rond?64:12});e.rotateX(-Math.PI/2);e.translate(0,-Math.max(.06,m.lift),0);
    const p=e.attributes.position,u=e.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/m.trap||p.getX(i),p.getZ(i)/(m.trap||1));
    const o=add('Plateau',e,[M.stage,M.black],0,0,0,1);if(!m.lift)o.position.y=.01}
   /* Nez de scène : cornière métallique qui suit l'arrondi */
-  if(m.lift>.2){const P=[];for(let i=0;i<=40;i++){const x=hw-2*hw*i/40;P.push(new T.Vector3(x,.004,Math.max(m.frameZ||-9,nose(x))+.004))}const t=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),60,.013,6),M.metal);g('Plateau').add(t)}
+  if(m.lift>.2&&m.rond){const t=new T.Mesh(new T.TorusGeometry(m.apronR,.013,6,96),M.metal);t.rotation.x=Math.PI/2;t.position.set(0,.004,-m.apronR);g('Plateau').add(t)}else if(m.lift>.2){const P=[];for(let i=0;i<=40;i++){const x=hw-2*hw*i/40;P.push(new T.Vector3(x,.004,Math.max(m.frameZ||-9,nose(x))+.004))}const t=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),60,.013,6),M.metal);g('Plateau').add(t)}
   // Cage de scène
   const top=m.gridTop||m.gridH+1.5,fz=m.frameZ||0,cz=(fz+m.backZ)/2,sd=fz-m.backZ;
   if(m.kind!=='box'&&!m.bowl){const hb=new T.BoxGeometry(m.stageW,top,sd),ix=[...hb.index.array];ix.splice(24,6);hb.setIndex(ix);hb.clearGroups();add('Murs de scène',hb,M.house,0,top/2,cz,1);
@@ -53,7 +53,7 @@ export function buildVenue(v,cfg,clip){
    /* Gril en profilés d'acier : pannes, solives et suspentes. Trame de repère, à confirmer sur le plan d'accroche */
    for(let i=0;i<=nx;i++)B.push([-a+m.stageW*i/nx,.09,(z0+z1)/2,.045,.1,z1-z0]);for(let i=0;i<=nz;i++)B.push([0,0,z0+(z1-z0)*i/nz,m.stageW,.08,.05]);for(let i=0;i<=nx;i+=big?4:3)for(let k=0;k<=nz;k+=big?4:3)B.push([-a+m.stageW*i/nx,.14+up/2,z0+(z1-z0)*k/nz,.022,up,.022]);
    const o=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat({color:'#4a4e54',metalness:.55,roughness:.5}),B.length),D=new T.Object3D();B.forEach((p,i)=>{D.position.set(p[0],p[1],p[2]);D.scale.set(p[3],p[4],p[5]);D.updateMatrix();o.setMatrixAt(i,D.matrix)});o.position.y=m.gridH;o.frustumCulled=false;g('Gril').add(o)}
-  if(m.bowl){const b=buildBowl({m,add,g,mat,M,fy,cfg,pal,solids,clip,glow});return{grid,glow,lamp:pal.lamp||'#ffe2c0',lampI:pal.I||1,G,grp,solids,seats:b.seats,im:b.im,env:{planes:[{n:0,at:-m.hallW/2},{n:0,at:m.hallW/2},{n:2,at:m.hallBack},...(m.open?[]:[{n:1,at:m.ceilH}])]},mats,fy,seatM:b.sm}}
+  if(m.bowl){const b=buildBowl({m,add,g,mat,M,fy,cfg,pal,solids,clip,glow});return{grid,glow,lamp:pal.lamp||'#ffe2c0',lampI:pal.I||1,G,grp,solids,seats:b.seats,im:b.im,env:{planes:[{n:0,at:m.xA??-m.hallW/2},{n:0,at:m.xB??m.hallW/2},{n:2,at:m.hallBack},...(m.bowl.pose&&!m.open?[{n:2,at:m.zMin}]:[]),...(m.open?[]:[{n:1,at:m.ceilH}])]},mats,fy,seatM:b.sm}}
   // Salle
   if(it){const n=48,z0=fz+.3,R=m.R,pts=[];pts.push([-R,z0]);for(let i=0;i<=n;i++){const t=Math.PI-Math.PI*i/n;pts.push([R*Math.cos(t),m.zc+R*Math.sin(t)])}pts.push([R,z0]);
     const P=[],U=[],I=[];let d=0;pts.forEach((p,i)=>{if(i)d+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);P.push(p[0],fy,p[1],p[0],m.ceilH,p[1]);U.push(d/2.5,0,d/2.5,(m.ceilH-fy)/2.5);if(i){const k=2*i;I.push(k-2,k,k-1,k-1,k,k+1)}});

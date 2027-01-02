@@ -282,3 +282,5 @@ dialog.large{width:min(1500px,97vw);height:92vh;overflow:hidden}dialog.large[ope
 @media(max-width:1080px){.tools,.views{gap:4px}.tools button{width:38px}}@media(max-width:380px){#bWalk{display:none}}
 
 @media(min-width:1421px){input#pName:not([type=range],[type=checkbox],[type=color]){width:auto;field-sizing:content;min-width:90px;max-width:clamp(140px,calc(50vw - 570px),300px)}}
+
+#pmap{display:block;width:100%;max-width:420px;margin:6px auto 8px;touch-action:none;cursor:grab}#pmap:active{cursor:grabbing}

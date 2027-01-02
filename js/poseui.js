@@ -1,0 +1,37 @@
+// Panneau « Placer la scène » : plan de l'aréna à toucher, positions prêtes, scène ronde, public sur 360°.
+import {loop} from './bowl.js';
+import {posable,poseDef,cleanPose,repere,versSalle,versScene,modeles} from './pose.js';
+const $=s=>document.querySelector(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+export function makePose(X){let D=null,prise=null;const v0=()=>X.base(),cur=()=>({...poseDef(v0()),...(X.S.pose||{})}),p=()=>D||cur();
+  const R=(k,l,a,b,s,u)=>{const v=+p()[k].toFixed(1);return`<div class="row"><span>${l}, ${u}</span><input type="range" data-plc="${k}" aria-label="${l}" min="${a}" max="${b}" step="${s}" value="${v}"><input type="number" data-plc="${k}" aria-label="${l}" step="${s}" value="${v}"></div>`};
+  const ANN={accor:'20 325 places annoncées en scène centrale',sdf:'jusqu’à 100 000 places annoncées en scène centrale'},egal=(a,b)=>Object.keys(a).every(k=>Math.abs(a[k]-b[k])<.06);
+  function html(){const q=p(),v=v0(),w=v.m.bowl,bord=Math.round(w.a),zc=w.cz,bz=Math.round(w.b);
+    return`<canvas id="pmap" role="img" aria-label="Plan de l’aréna : glissez la scène où vous voulez"></canvas><p class="note" id="pmi"></p>
+    <div class="sx">${modeles(v).map(([k,t,m])=>`<button data-plc="m:${k}" class="${egal(cleanPose(v,m)||poseDef(v),q)?'on':''}">${t}</button>`).join('')}<button data-plc="vue" class="${X.mode==='scn'?'on':''}">Toucher dans la 3D</button></div>
+    <label class="ck"><input type="checkbox" data-plc="tour" ${q.tour?'checked':''}>Public tout autour, 360°</label>
+    ${X.sec('plf','Forme et taille',`<div class="chips"><button data-plc="rect" class="${q.rond?'':'on'}">Rectangle</button><button data-plc="rond" class="${q.rond?'on':''}">Ronde</button></div>${q.rond?R('w','Diamètre',4,60,.5,'m'):R('w','Largeur',4,90,.5,'m')+R('p','Profondeur',4,60,.5,'m')}`)}
+    ${X.sec('plp','Position précise',`${R('r','Direction du public',-180,180,5,'°')}<div class="row"><span>Jardin – cour, m</span><input type="range" data-plc="x" aria-label="Position jardin cour" min="${-bord}" max="${bord}" step=".5" value="${q.x}"><input type="number" data-plc="x" aria-label="Position jardin cour" step=".5" value="${q.x}"></div><div class="row"><span>Depuis le centre, m</span><input type="range" data-plc="zc" aria-label="Distance au centre" min="${-bz}" max="${bz}" step=".5" value="${+(q.z-zc).toFixed(1)}"><input type="number" data-plc="zc" aria-label="Distance au centre" step=".5" value="${+(q.z-zc).toFixed(1)}"></div>`)}
+    <p class="note">Le matériel installé suit la scène. Sans l’option 360°, personne n’est placé derrière. Jauge calculée à densité égale, sans valeur officielle : à faire valider avec la salle.</p>`}
+  const geo=()=>{const e=$('#pmap');if(!e)return null;const w=v0().m.bowl,b=w.rings,o=Math.max(...b.map(r=>r.off+r.n*r.st))+(w.back||2),W=e.clientWidth||300,z0=Math.max(w.cz-w.b-o,w.wall??-1e9),z1=w.cz+w.b+o,k=Math.min((W-12)/2/(w.a+o),(innerWidth<760?215:330)/(z1-z0));return{e,w,o,W,k,z0,H:Math.round((z1-z0)*k+12),x:v=>W/2+v*k,y:v=>6+(v-z0)*k,ix:v=>(v-W/2)/k,iy:v=>(v-6)/k+z0}};
+  function dessiner(){const m=geo();if(!m)return;const d=Math.min(2,devicePixelRatio||1),g=m.e.getContext('2d'),q=p(),w=m.w,P=repere(q);m.e.style.height=m.H+'px';m.e.width=Math.round(m.W*d);m.e.height=Math.round(m.H*d);g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,m.W,m.H);
+    const ch=(o,c,st)=>{g.beginPath();loop({...w,pose:null},o).forEach(([x,z],i)=>{const a=[m.x(x),m.y(Math.max(z,w.wall??-1e9))];i?g.lineTo(...a):g.moveTo(...a)});g.closePath();if(c){g.fillStyle=c;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=1;g.stroke()}},chS=L=>{g.beginPath();L.forEach(([x,z],i)=>{const[a,b]=versSalle(P,x,z);i?g.lineTo(m.x(a),m.y(b)):g.moveTo(m.x(a),m.y(b))});g.closePath()};
+    ch(m.o,'#33373e');for(const r of[...w.rings].reverse()){ch(r.off+r.n*r.st,'#4a5059','#1c1f24')}ch(w.rings[0].off,'#26352a','#1c1f24');
+    /* Zone sans public, derrière la scène */
+    if(!q.tour){g.save();ch(m.o);g.clip();chS([[-400,0],[400,0],[400,-400],[-400,-400]]);g.fillStyle='rgba(12,13,15,.62)';g.fill();g.restore()}
+    const F=q.rond?[...Array(40).keys()].map(i=>{const a=i/40*2*Math.PI;return[q.w/2*Math.sin(a),-q.w/2+q.w/2*Math.cos(a)]}):[[-q.w/2,0],[q.w/2,0],[q.w/2,-q.p],[-q.w/2,-q.p]];chS(F);g.fillStyle=prise?'#ffd98a':'#fff0d6';g.fill();
+    /* Flèches vers le public */
+    const pr=q.rond?q.w:q.p,fl=Math.max(5,w.a*.13);for(const a of q.tour?[0,90,180,270]:[0]){const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),r0=(a%180?q.w:pr)/2+1,pt=(u,v)=>{const[x,z]=versSalle(P,u*c+v*s,-pr/2-u*s+v*c);return[m.x(x),m.y(z)]};g.strokeStyle='#8fd3ff';g.lineWidth=2;g.beginPath();g.moveTo(...pt(0,r0));g.lineTo(...pt(0,r0+fl));g.moveTo(...pt(-fl*.35,r0+fl*.6));g.lineTo(...pt(0,r0+fl));g.lineTo(...pt(fl*.35,r0+fl*.6));g.stroke()}
+    const e=$('#pmi');if(e){const V=X.V,n=V.seats.reduce((a,s)=>a+(s.hid||s.off?0:s.k||1),0);e.textContent=D?'Relâchez pour placer la scène.':`Glissez la scène sur le plan. Jauge ${X.S.pose?'estimée':'du modèle'} : ${X.fr(Math.round(n/10)*10,0)} places${q.tour&&ANN[v0().id]?', contre '+ANN[v0().id]:''}.${V.v.m.mord>.05?' La scène mord sur les tribunes : des sièges sont retirés.':''}`}}
+  const mettre=(q,t)=>{D=null;X.appliquer(cleanPose(v0(),q),t)};
+  function champ(e,fin){const k=e.target.dataset?.plc;if(!k)return false;if(k==='tour'){if(fin)mettre({...cur(),tour:e.target.checked?1:0},e.target.checked?'Public sur 360°':'Public devant la scène');return true}
+    if(!['w','p','r','x','zc'].includes(k)||e.target.value==='')return true;const v=+e.target.value,q={...p()};if(k==='zc')q.z=v0().m.bowl.cz+v;else q[k]=v;if(q.rond)q.p=q.w;D={...poseDef(v0()),...(cleanPose(v0(),q)||{})};dessiner();if(fin)mettre(D,{r:'Scène tournée',w:'Taille de la scène',p:'Taille de la scène'}[k]||'Scène déplacée');return true}
+  const L=$('#lb'),pt=e=>{const r=$('#pmap').getBoundingClientRect(),m=geo();return[m.ix(e.clientX-r.left),m.iy(e.clientY-r.top)]};
+  const aim=q=>{const w=v0().m.bowl;if(Math.abs(q.x)<1.5)q.x=0;if(Math.abs(q.z-w.cz)<1.5)q.z=w.cz;return q};
+  L.addEventListener('pointerdown',e=>{if(e.target.id!=='pmap')return;if(X.RO){X.hint('Projet en lecture seule.');return}e.preventDefault();e.target.setPointerCapture?.(e.pointerId);const[x,z]=pt(e),q=p(),[u,v]=versScene(repere(q),x,z),dedans=Math.abs(u)<q.w/2+4&&v<4&&v>-(q.rond?q.w:q.p)-4;prise=dedans?[x-q.x,z-q.z]:[0,0];D=aim({...q,x:x-prise[0],z:z-prise[1]});dessiner()});
+  L.addEventListener('pointermove',e=>{if(!prise)return;const[x,z]=pt(e),q=aim({...p(),x:x-prise[0],z:z-prise[1]});D={...poseDef(v0()),...(cleanPose(v0(),q)||{})};dessiner()});
+  L.addEventListener('pointerup',()=>{if(!prise)return;prise=null;mettre(D,'Scène déplacée')});L.addEventListener('pointercancel',()=>{prise=D=null;dessiner()});
+  L.addEventListener('input',e=>{champ(e,false)});L.addEventListener('change',e=>{champ(e,true)});
+  L.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.plc;if(!k)return;if(k==='vue'){X.viser();return}if(k==='rect'||k==='rond'){mettre({...cur(),rond:k==='rond'?1:0},k==='rond'?'Scène ronde':'Scène rectangulaire');return}const M=modeles(v0()).find(x=>'m:'+x[0]===k);if(M)mettre(M[2],'Scène : '+M[1].toLowerCase())});
+  return{html,dessiner,posable:()=>posable(v0()),
+    /* Point touché dans la vue 3D, en coordonnées de la scène actuelle */
+    toucher(x,z){const[a,b]=versSalle(repere(cur()),x,z);mettre(aim({...cur(),x:a,z:b}),'Scène déplacée')}}}

@@ -18,6 +18,8 @@ export function autour(mk,V,uid,objs=[]){const m=V.v.m,B=bord(m),hw=m.stageW/2,b
   const front=(a,b,n)=>{const P=B.ligne(a,b,z,B.R>15?2:1);P.slice(1).forEach((p,i)=>add(P[i],p,P.length>2?n+' '+(i+1):n))};
   /* Avancée dans le public : praticables qui dépassent devant la scène */
   const A=objs.filter(q=>CAT[q.k].f==='riser'&&q.p[2]+q.prm.d/2>z&&Math.abs(q.p[0])<1).sort((a,b)=>a.p[2]-b.p[2]);
+  /* Scène ronde : un cercle de barrières, avec un passage de service de 3 m au lointain */
+  if(m.rond&&!A.length){const R=m.apronR,q=R+z,n=Math.max(12,Math.round(2*Math.PI*q/2)),a0=Math.asin(Math.min(1,1.5/q)),T=i=>{const a=Math.PI-a0-i/n*2*(Math.PI-a0);return[q*Math.sin(a),-R+q*Math.cos(a)]};for(let i=0;i<n;i++)add(T(i+1),T(i),'Barrières devant la scène '+(i+1));return o}
   if(!A.length)front(-X,X,'Barrières devant la scène');
   else{const c=1.1,P=[];A.forEach((q,i)=>{const w=q.prm.w/2+c,z0=i?q.p[2]-q.prm.d/2-c:r2(B.z(w,z)),z1=q.p[2]+q.prm.d/2+(i<A.length-1&&A[i+1].prm.w>q.prm.w?-c:c);P.push([w,z0],[w,z1])});for(let i=2;i<P.length;i+=2)if(P[i][0]<P[i-1][0])P[i][1]=P[i-1][1];else P[i-1][1]=P[i][1];
     front(P[0][0],X,'Barrières devant la scène, cour');front(-X,-P[0][0],'Barrières devant la scène, jardin');for(let i=0;i<P.length-1;i++){add(P[i+1],P[i],'Barrières de l’avancée, cour '+(i+1));add([-P[i][0],P[i][1]],[-P[i+1][0],P[i+1][1]],'Barrières de l’avancée, jardin '+(i+1))}const L=P.at(-1);add([-L[0],L[1]],[L[0],L[1]],'Barrières au bout de l’avancée')}

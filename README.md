@@ -7,6 +7,13 @@ Conception technique de spectacles en 3D : lumière, son, vidéo, structures, ef
 
 Le programme Windows marche sans réseau. Quand il est connecté, il cherche les nouvelles versions à l'ouverture, puis toutes les dix minutes, et les installe tout seul (ou les propose si vous êtes en train de travailler). Il n'est pas signé : au premier lancement, Windows peut afficher un avertissement.
 
+## Version 2027.01.02.1, 2 janvier 2027
+
+- **Placer la scène où vous voulez** dans les stades et arénas (Stade de France, Parc des Princes, Accor Arena, Plenitude Arena, courts Chatrier et Lenglen) : Installer, Scène. On la glisse sur le plan ou on touche le terrain dans la 3D, on la tourne, on règle sa taille. Le matériel et les barrières suivent.
+- **Scène à 360°** : au centre, carrée ou ronde, avec le public tout autour, pelouse et tribunes comprises.
+- **Écrans LED en cercle ou en arc** : Installer, Vidéo. Diamètre, ouverture, hauteur, image vers l'extérieur ou l'intérieur, pont du même diamètre et moteurs. Nombre de dalles et angle entre elles calculés, avec alerte hors de la plage du fabricant.
+- Les murs LED courbes ont maintenant leur vraie épaisseur.
+
 ## Version 2027.01.01.1, 1er janvier 2027
 
 - **Panneau Outils** (premier bouton à côté de la 3D), six onglets :
